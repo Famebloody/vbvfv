@@ -13,6 +13,14 @@
   <script src="js/common.js"></script>
   <script src="js/ctl.js"></script>
   <link rel="stylesheet" type="text/css" href="css/styles.css">
+  <style>
+    /* ponytail: смена сторон — только вид пульта, в Firestore/на табло ничего не пишется */
+    body.sides-swapped .swap-row { flex-direction: row-reverse; }
+    body.sides-swapped #swap-teams-btn { background: #5cb85c; border-color: #4cae4c; }
+    /* кнопка зафиксирована по центру заголовка, чтобы не скакала при свопе */
+    .panel-heading .swap-row { position: relative; }
+    #swap-teams-btn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; }
+  </style>
 </head>
 
 <body>
@@ -42,8 +50,10 @@
       <div class="col-xs-12 col-md-6 hidden"> <!-- BEGIN HOME -->
         <div class="panel panel-default">
           <div class="panel-heading">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div class="swap-row" style="display: flex; justify-content: space-between; align-items: center;">
               <h3 class="panel-title home_team">home</h3>
+              <button id="swap-teams-btn" class="btn btn-sm btn-warning" type="button"
+                title="Поменять команды местами">⇄</button>
               <h3 class="panel-title away_team">away</h3>
             </div>
           </div>
@@ -51,7 +61,7 @@
             <div style="display: flex; justify-content: center; align-items: center;">
               <div style="text-align: center; font-size: 16px; color: #666; ">Очки</div>
             </div>
-            <div style="display: flex; justify-content: space-between;">
+            <div class="swap-row" style="display: flex; justify-content: space-between;">
               <div style="display: flex; gap: 10px; align-items: center; justify-content: flex-start;">
                 <button data-team="home" class="score-btn btn btn-sm btn-default" type="button">-1</button>
                 <div class="score-field" id="home_score"></div>
@@ -68,7 +78,7 @@
             <div style="display: flex; justify-content: center; align-items: center;">
               <div style="text-align: center; font-size: 16px; color: #666;">Сет</div>
             </div>
-            <div style="display: flex; justify-content: space-between;">
+            <div class="swap-row" style="display: flex; justify-content: space-between;">
               <div style="display: flex; gap: 10px; align-items: center; justify-content: flex-start;">
                 <button data-team="home" class="foul-btn btn btn-sm btn-default" type="button">-1</button>
                 <span id="home_fouls" class="score-field period-score"></span>
@@ -87,9 +97,9 @@
             </div>
             <div style="display: flex; justify-content: center;">
               <div style="display: flex; gap: 10px; align-items: center;">
-                <button class="period-btn btn btn-default" type="button">-1</button>
+                <button class="period-btn btn btn-sm btn-default" type="button">-1</button>
                 <div class="score-field" id="period"></div>
-                <button class="period-btn btn btn-info" type="button">+1</button>
+                <button class="period-btn btn btn-sm btn-info" type="button">+1</button>
               </div>
             </div>
           </div>

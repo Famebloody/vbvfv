@@ -128,5 +128,11 @@ $(document).ready(function () {
     }
   });
 
+  // Смена сторон — только визуально на пульте. В Firestore не пишем,
+  // поэтому каждая кнопка сохраняет свой data-team, а табло не меняется.
+  $("#swap-teams-btn").click(function () {
+    document.body.classList.toggle('sides-swapped');
+  });
+
 });
 
