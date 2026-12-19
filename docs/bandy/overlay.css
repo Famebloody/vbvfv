@@ -261,8 +261,18 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: transparent;
 .sp-city:empty { display: none; }
 .sp-c { width: 340px; height: 280px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .sp-score { padding: 10px 44px 4px; }
+.sp-score::before { background: linear-gradient(135deg, #e3262f, #9a0d16 75%); border-color: rgba(255,160,160,.75); }
 .sp-score .sp-tx { font-size: 120px; line-height: 1; letter-spacing: 2px; font-variant-numeric: tabular-nums; }
-.sp-so { margin-top: 14px; font: italic 700 30px/1 'Fira XC', var(--font); letter-spacing: 3px; text-shadow: var(--ol); }
+.sp-so { margin-top: 14px; }
+.sp-sopl { gap: 14px; padding: 6px 30px 4px; }
+.sp-sopl .som { display: flex; flex-direction: column; align-items: center; }
+.sp-sopl small { font: italic 800 20px/1 'Fira XC', var(--font); letter-spacing: 3px; color: #b4d7ff; }
+.sp-sopl .sp-tx { font-size: 46px; line-height: 1.05; letter-spacing: 1px; white-space: nowrap; }
+.sp-sopl .sod { display: flex; gap: 5px; width: 78px; }
+.sp-sopl .sod:first-child { justify-content: flex-end; }
+.sp-sopl .sod i { flex: none; width: 12px; height: 12px; border-radius: 50%; border: 2px solid rgba(180,215,255,.55); box-sizing: border-box; }
+.sp-sopl .sod i.g { background: var(--tc, #fff); border-color: #dceeff; box-shadow: 0 0 6px var(--tc, #fff); }
+.sp-sopl .sod i.m { background: rgba(20,40,80,.5); }
 .sp-so:empty { display: none; }
 
 /* партнёры — снизу слева, 930–1040 (не пересекаются с плашками команд) */

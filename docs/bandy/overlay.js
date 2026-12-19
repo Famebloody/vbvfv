@@ -240,7 +240,26 @@
     if (we._w !== word) { we._w = word; setHTML(we, label(word)); fitWord(we, 1824); }
     setText($('spSc'), started ? score(h) + ':' + score(a) : '');
     $('spSc').parentNode.hidden = !started;
-    setHTML($('spSo'), started && so ? '<span class="lc">12-м: ' + B.soScore(h) + ':' + B.soScore(a) + '</span>' : '');
+    renderSpSo(h, a, started && so > 0);
+  }
+  // плашка серии 12-м под счётом: точки хозяев | «12-М» + «4 : 3» | точки гостей (≤5 последних ударов)
+  function renderSpSo(h, a, on) {
+    var el = $('spSo'), key = on ? JSON.stringify([h.so, a.so, color(h), color(a)]) : '';
+    if (el._k === key) return;
+    el._k = key;
+    while (el.firstChild) el.removeChild(el.firstChild);
+    if (!on) return;
+    function mk(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
+    function side(t) {
+      var s = mk('div', 'sod'); s.style.setProperty('--tc', color(t));
+      (t.so || []).slice(-5).forEach(function (v) { s.appendChild(mk('i', v === 1 ? 'g' : v === 0 ? 'm' : '')); });
+      return s;
+    }
+    var pl = mk('div', 'pl sp-sopl'), mid = mk('div', 'som');
+    mid.appendChild(mk('small', null, '12-М'));
+    mid.appendChild(mk('span', 'sp-tx', B.soScore(h) + ' : ' + B.soScore(a)));
+    pl.appendChild(side(h)); pl.appendChild(mid); pl.appendChild(side(a));
+    el.appendChild(pl);
   }
   // шрифт мог загрузиться позже первого замера — перемерить
   if (document.fonts) { document.fonts.ready.then(refit); document.fonts.addEventListener('loadingdone', refit); }
@@ -372,6 +391,7 @@
     if (q('pp')) d.cfg.partners_pos = q('pp');
     var p = q('p');
     if (p && B.PERIODS.some(function (x) { return x.id === p; })) { d.period = p; d.home.score = 2; d.away.score = 1; }
+    if (p === 'so') { d.home.so = [1, 1, 0, 1]; d.away.so = [1, 0, 1, 0]; }
     d.show.splash = true;
     doc = d; renderBug(); layout(); tick();
     console.log('overlay: демо-режим, Firestore не используется');
