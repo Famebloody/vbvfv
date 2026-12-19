@@ -134,7 +134,8 @@ body[data-tab=match] #tab-match, body[data-tab=pens] #tab-pens, body[data-tab=sh
 #ov-link { font-size: 13px; }
 
 /* ===== Новый матч ===== */
-.newgame { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
+body:has(#newgame:not([hidden])) { padding-bottom: 0; }
+.newgame { min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 16px; }
 .newgame .card { width: 100%; max-width: 440px; border-top: 4px solid var(--red); }
 
 /* ===== Тост ===== */
@@ -186,3 +187,28 @@ kbd { background: var(--card2); border: 1px solid var(--line); border-radius: 4p
   body[data-tab=match] #tab-pens, body[data-tab=pens] #tab-match { display: block; }
   .toast { bottom: 24px; }
 }
+
+/* выбор логотипа с картинками */
+.lsel { position: relative; }
+.lsel summary { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--card2); cursor: pointer; list-style: none; }
+.lsel summary::-webkit-details-marker { display: none; }
+.lsel summary small { opacity: .6; margin-right: 4px; }
+.lsel summary b { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lsel summary::after { content: "▾"; opacity: .6; }
+.lsel img { width: 32px; height: 32px; object-fit: contain; flex: none; }
+.lsel-list { max-height: 260px; overflow: auto; margin-top: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--card2); }
+.lsel[open] .lsel-list { animation: lsel-in .2s ease-out; }
+@keyframes lsel-in { from { opacity: 0; transform: translateY(-6px); } }
+@supports selector(::details-content) {
+  .lsel { interpolate-size: allow-keywords; }
+  .lsel::details-content { block-size: 0; overflow: clip; transition: block-size .2s ease-out, content-visibility .2s allow-discrete; }
+  .lsel[open]::details-content { block-size: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lsel[open] .lsel-list { animation: none; }
+  .lsel::details-content { transition: none; }
+}
+.lsel-r { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 10px; cursor: pointer; }
+.lsel-r:hover, .lsel-r:has(input:checked) { background: rgba(255,255,255,.08); }
+.lsel-r input { accent-color: var(--red); width: 20px; height: 20px; min-height: 0; padding: 0; margin: 0; flex: none; }
+.lsel-r span { flex: 1; min-width: 0; }

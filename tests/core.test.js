@@ -244,7 +244,7 @@ test('defaults', function () {
   assert.deepStrictEqual(d.goal, { team: null, n: 0, author: '' });
   assert.deepStrictEqual(d.show, { bug: true, title: null, splash: false, partners: true });
   assert.deepStrictEqual(d.title_custom, { h: '', s: '' });
-  assert.deepStrictEqual(d.cfg, { theme: 'fhmr', pos: 'tl', dir: 'up', half: 45, ot: 10, tournament: '', when: '', place: '', stage: '', splash_text: '' });
+  assert.deepStrictEqual(d.cfg, { theme: 'fhmr', pos: 'tl', dir: 'up', half: 45, ot: 10, tournament: '', when: '', place: '', stage: '', splash_text: '', partners_pos: 'center' });
   assert.strictEqual(d.show.splash, false);
   ['when', 'place', 'stage', 'tournament'].forEach(function (k) { assert.strictEqual(d.cfg[k], ''); });
   assert.notStrictEqual(B.defaults({}).home.pens, B.defaults({}).home.pens); // новые массивы

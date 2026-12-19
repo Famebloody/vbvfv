@@ -166,7 +166,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: transparent;
 /* росчерки по углам: слева сверху цвет хозяев, справа снизу — гостей */
 .sp-st { position: absolute; inset: 0; pointer-events: none; }
 .sp-st.home { --c: var(--hc, #888); }
-.sp-st.away { --c: var(--ac, #888); transform: rotate(180deg); }
+.sp-st.away { --c: var(--ac, #888); transform: rotate(180deg); -webkit-mask: radial-gradient(circle at 160px 280px, transparent 170px, #000 360px); mask: radial-gradient(circle at 160px 280px, transparent 170px, #000 360px); }
 .sp-st i { position: absolute; left: -80px; height: 46px; background: linear-gradient(90deg, var(--c) 40%, transparent);
   clip-path: polygon(0 30%, 100% 0, 85% 100%, 0 75%); transform: rotate(-22deg) translateX(-140%); transform-origin: 0 50%;
   transition: transform .5s cubic-bezier(.6,0,.8,.2), background-color .8s; }
@@ -196,77 +196,79 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: transparent;
 /* шапка: слева дата (красный акцент) и место, справа «турнир | стадия» */
 .sp-head { position: absolute; top: 40px; left: 110px; right: 110px; display: flex; justify-content: space-between; align-items: flex-start; gap: 80px; }
 .sp-l { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-.sp-when { height: 64px; padding: 0 40px 0 46px; font: italic 800 50px/1 'Fira XC', var(--font); letter-spacing: 2px; }
+.sp-when { height: 72px; padding: 0 44px 0 50px; font: italic 800 58px/1 'Fira XC', var(--font); letter-spacing: 2px; }
 .sp-when::before { border-left: 12px solid var(--sp-acc); border-bottom-color: var(--sp-acc); box-shadow: inset 0 1px 2px rgba(255,255,255,.35), 0 4px 10px rgba(0,0,0,.6), -6px 0 24px -4px var(--sp-acc); }
 /* красные косые полосы слева от даты */
 .sp-when::after { content: ""; position: absolute; right: calc(100% - 8px); top: 8px; bottom: 8px; width: 150px; z-index: -2; transform: skewX(-18deg);
   background: linear-gradient(90deg, transparent, var(--sp-acc)) 100% 0 / 100% 28% no-repeat, linear-gradient(90deg, transparent, var(--sp-acc)) 100% 100% / 60% 28% no-repeat; }
 .sp-when:empty { display: none; }
-.sp-place { height: 48px; margin-left: -26px; padding: 0 34px 0 30px; gap: 10px; font: italic 700 32px/1 'Fira XC', var(--font); letter-spacing: 1.5px; }
-.sp-place svg { width: 26px; height: 26px; fill: #fff; flex: none; filter: drop-shadow(0 1px 3px rgba(0,0,0,.5)); }
+.sp-place { height: 54px; margin-left: -26px; padding: 0 36px 0 32px; gap: 10px; font: italic 700 37px/1 'Fira XC', var(--font); letter-spacing: 1.5px; }
+.sp-place svg { width: 30px; height: 30px; fill: #fff; flex: none; filter: drop-shadow(0 1px 3px rgba(0,0,0,.5)); }
 .sp-rc { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-.sp-r { height: 64px; padding: 0 44px; font: italic 800 40px/1 'Fira XC', var(--font); letter-spacing: 2px; }
-.sp-stg { height: 48px; padding: 0 34px; font-size: 30px; font-weight: 700; letter-spacing: 1.5px; }
+.sp-r { height: 72px; padding: 0 48px; font: italic 800 46px/1 'Fira XC', var(--font); letter-spacing: 2px; }
+.sp-stg { height: 54px; padding: 0 38px; font-size: 35px; font-weight: 700; letter-spacing: 1.5px; }
 .sp-rc:empty, .sp-r:empty { display: none; }
 
 /* крупное слово: Russo One с наклоном, «ледяная» фактура (градиент + шум), светлая обводка, тёмный «объём» и голубое свечение */
-.sp-word { position: absolute; left: 60px; right: 60px; top: 180px; height: 240px; display: flex; align-items: center; justify-content: center; text-shadow: none;
-  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 8px #55aaff) drop-shadow(3px 4px 0 #18395f) drop-shadow(5px 8px 0 #07172c); }
+.sp-word { position: absolute; left: 60px; right: 60px; top: 170px; height: 250px; display: flex; align-items: center; justify-content: center; text-shadow: none;
+  filter: drop-shadow(0 0 1px #fff) drop-shadow(0 6px 0 #07204f) drop-shadow(4px 8px 0 #07172c) drop-shadow(0 0 22px rgba(90,170,255,.8)); }
 .sp-word span, .sp-word .lc { white-space: nowrap !important; }
 .sp-word .lc { display: inline; }
-.sp-word span:not(.lc) { display: block; font-family: 'Russo One', var(--font); font-size: 230px; font-weight: 400; line-height: 1; letter-spacing: 4px; padding: 0 .12em;
-  color: transparent; background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(220,240,255,.15)), url("logos/texture-ice.jpg") center / 100% 100%, var(--sp-w2);
+.sp-word span:not(.lc) { display: block; font-family: 'Russo One', var(--font); font-size: 290px; font-weight: 400; line-height: 1; letter-spacing: 4px; padding: 0 .12em;
+  color: transparent; background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(207,230,255,.6) 55%, rgba(143,191,238,.55)), url("logos/texture-ice.jpg") center / 100% 100%, var(--sp-w2);
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 2px #f4faff; paint-order: stroke fill;
+  -webkit-text-stroke: 1.5px #f4faff; paint-order: stroke fill;
   opacity: 0; transform: translateY(30px) skewX(-12deg); transition: opacity .25s ease-in, transform .25s ease-in; }
 .splash.on .sp-word span { opacity: 1; transform: skewX(-12deg); transition: opacity .5s ease-out .5s, transform .6s cubic-bezier(.2,.8,.2,1) .5s; }
 
 /* под словом: тонкая светлая линия и красная полоса-блик */
-.sp-rule { position: absolute; left: 0; right: 0; top: 424px; height: 20px; }
+.sp-rule { position: absolute; left: 0; right: 0; top: 428px; height: 20px; z-index: 2; filter: drop-shadow(0 0 7px #ff2a2a) drop-shadow(0 0 14px #ff2a2a); }
 .sp-rule i { position: absolute; left: 260px; right: 260px; top: 3px; height: 2px; background: linear-gradient(90deg, transparent, rgba(190,225,255,.9) 30%, rgba(190,225,255,.9) 70%, transparent);
   transform: scaleX(0); transition: transform .3s ease-in; }
-.sp-rule b { position: absolute; left: 50%; width: 1000px; margin-left: -500px; top: 6px; height: 9px;
-  background: linear-gradient(90deg, transparent, var(--sp-acc) 22%, #ffb3a8 50%, var(--sp-acc) 78%, transparent);
-  clip-path: polygon(0 50%, 3% 0, 100% 0, 97% 100%, 0 100%); filter: drop-shadow(0 0 8px var(--sp-acc)); transform: scaleX(0); transition: transform .3s ease-in, background-color .8s; }
+.sp-rule b { position: absolute; left: 50%; width: 1056px; margin-left: -528px; top: 7px; height: 7px;
+  background: linear-gradient(90deg, transparent, #e8202a 20%, #ff3b30 50%, #e8202a 80%, transparent);
+  clip-path: polygon(0 50%, 3% 0, 100% 0, 97% 100%, 0 100%); transform: scaleX(0); transition: transform .3s ease-in, background-color .8s; }
 .splash.on .sp-rule i { transform: none; transition: transform .6s cubic-bezier(.2,.8,.2,1) .7s; }
 .splash.on .sp-rule b { transform: none; transition: transform .6s cubic-bezier(.2,.8,.2,1) .8s; }
 
 /* команды: колонки 700 px; логотип 440–660, плашка названия ~670–754, города ~762–808 */
-.sp-mid { position: absolute; left: 0; right: 0; top: 440px; display: flex; justify-content: center; align-items: flex-start; }
+.sp-mid { position: absolute; left: 0; right: 0; top: 448px; display: flex; justify-content: center; align-items: flex-start; }
 .sp-team { width: 700px; display: flex; flex-direction: column; align-items: center; }
-.sp-lg { height: 220px; display: flex; align-items: center; justify-content: center; }
-.sp-logo { width: 220px; height: 220px; object-fit: contain; filter: drop-shadow(0 10px 24px rgba(0,0,0,.45)) drop-shadow(0 0 16px rgba(110,180,255,.45)); transform: scale(0); transition: transform .3s ease-in; }
-.sp-disc { width: 210px; height: 210px; border-radius: 50%; border: 8px solid transparent; display: flex; align-items: center; justify-content: center;
+.sp-lg { height: 280px; display: flex; align-items: center; justify-content: center; }
+.sp-logo { width: 280px; height: 280px; object-fit: contain; filter: drop-shadow(0 10px 24px rgba(0,0,0,.45)) drop-shadow(0 0 22px rgba(110,180,255,.6)); transform: scale(0); transition: transform .3s ease-in; }
+.sp-disc { width: 250px; height: 250px; border-radius: 50%; border: 8px solid transparent; display: flex; align-items: center; justify-content: center;
   background: radial-gradient(circle at 35% 28%, rgba(255,255,255,.4), transparent 45%) padding-box, radial-gradient(circle, transparent 55%, rgba(0,0,0,.4)) padding-box, linear-gradient(var(--dc, #888), var(--dc, #888)) padding-box, linear-gradient(160deg, #fff, #bcdcff 45%, #5d86b8) border-box;
-  color: var(--dink, #fff); font-family: 'Russo One', var(--font); font-size: 72px; font-weight: 400; letter-spacing: 2px; transform: scale(0);
+  color: var(--dink, #fff); font-family: 'Russo One', var(--font); font-size: 84px; font-weight: 400; letter-spacing: 2px; transform: scale(0);
   text-shadow: 2px 2px 0 #19385e, 4px 5px 0 #07172c, 0 0 12px rgba(80,160,255,.5);
   box-shadow: inset 0 0 0 2px rgba(6,20,51,.55), 0 0 0 2px rgba(6,20,51,.5), 0 14px 36px rgba(0,0,0,.45), 0 0 26px rgba(110,180,255,.5); transition: transform .3s ease-in, background-color .8s, color .8s; }
 /* текст названий и счёта: Russo One с наклоном, градиент, обводка, двойная тёмная тень, свечение */
 .sp-tx { display: block; font-family: 'Russo One', var(--font); font-weight: 400; line-height: 1.1; text-shadow: none; transform: skewX(-10deg);
   color: #fff; -webkit-text-stroke: 1px #dceeff; paint-order: stroke fill;
-  text-shadow: 2px 2px 0 #8ab9e5, 4px 5px 0 #19385e, 6px 8px 0 #07172c, 0 0 12px rgba(80,160,255,.5); }
-.sp-name { margin-top: 10px; min-height: 84px; padding: 6px 46px; }
-.sp-name .sp-tx { font-size: 62px; letter-spacing: 1px; max-width: 540px; text-align: center; }
+  text-shadow: 2px 2px 0 #8ab9e5, 4px 5px 0 #19385e, 6px 8px 0 #07172c, 0 3px 0 #061a40, 0 0 12px rgba(80,160,255,.5); }
+.sp-name { margin-top: 18px; min-height: 100px; padding: 6px 50px; max-width: 640px; }
+.sp-name .sp-tx { font-size: 76px; letter-spacing: 1px; max-width: 540px; text-align: center; }
 .sp-name .sp-tx.wrap { white-space: normal; line-height: 1.05; }
 /* косые полосы цвета команды по бокам плашки названия */
-.sp-name .sx { position: absolute; top: 10px; bottom: 10px; width: 190px; z-index: -2; transform: skewX(-18deg);
+.sp-name .sx { position: absolute; top: 8px; bottom: 8px; width: 240px; z-index: -2; transform: skewX(-18deg);
   --g: linear-gradient(var(--tc, #888), var(--tc, #888));
-  background: var(--g) 100% 0 / 100% 24% no-repeat, var(--g) 100% 50% / 72% 22% no-repeat, var(--g) 100% 100% / 46% 24% no-repeat;
-  filter: drop-shadow(0 0 1px rgba(2,8,26,.8)) drop-shadow(0 0 10px var(--tc, #888)); transition: background-color .8s; }
+  background: var(--g) 100% 0 / 100% 30% no-repeat, var(--g) 100% 50% / 74% 28% no-repeat, var(--g) 100% 100% / 48% 30% no-repeat;
+  filter: drop-shadow(0 0 1px rgba(2,8,26,.8)) drop-shadow(0 0 14px var(--tc, #888)); transition: background-color .8s; }
 .sp-name .sx.l { right: calc(100% - 14px); -webkit-mask: linear-gradient(90deg, transparent, #000 75%); mask: linear-gradient(90deg, transparent, #000 75%); }
 .sp-name .sx.r { left: calc(100% - 14px); background-position: 0 0, 0 50%, 0 100%; -webkit-mask: linear-gradient(270deg, transparent, #000 75%); mask: linear-gradient(270deg, transparent, #000 75%); }
-.sp-city { height: 46px; margin-top: 8px; padding: 0 34px; font: italic 700 30px/1 'Fira XC', var(--font); letter-spacing: 6px; max-width: 600px; }
+.sp-city { height: 52px; margin-top: 10px; padding: 0 36px; font: italic 700 34px/1 'Fira XC', var(--font); letter-spacing: 8px; max-width: 600px; }
+.sp-city::before { background: linear-gradient(135deg, #0a1d44, #05122e 75%); border: 1px solid rgba(120,190,255,.5); }
 .sp-city::after { content: ""; position: absolute; left: 6%; right: 6%; bottom: -7px; height: 2px; transform: skewX(-18deg); background: linear-gradient(90deg, transparent, #b4d7ff 25%, #b4d7ff 75%, transparent); box-shadow: 0 0 6px rgba(120,190,255,.7); }
 .sp-city:empty { display: none; }
-.sp-c { width: 340px; height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.sp-c { width: 340px; height: 280px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .sp-score { padding: 10px 44px 4px; }
 .sp-score .sp-tx { font-size: 120px; line-height: 1; letter-spacing: 2px; font-variant-numeric: tabular-nums; }
 .sp-so { margin-top: 14px; font: italic 700 30px/1 'Fira XC', var(--font); letter-spacing: 3px; text-shadow: var(--ol); }
 .sp-so:empty { display: none; }
 
 /* партнёры — снизу слева, 930–1040 (не пересекаются с плашками команд) */
-.sp-partners { position: absolute; left: 60px; bottom: 40px; display: flex; align-items: center; gap: 22px; }
-.sp-partners img { height: 110px; width: auto; filter: drop-shadow(0 4px 10px rgba(0,0,0,.35)); }
+.sp-partners { position: absolute; left: 40px; bottom: 24px; display: flex; align-items: center; gap: 22px; }
+.sp-partners.c { left: 0; right: 0; justify-content: center; }
+.sp-partners img { height: 120px; width: auto; filter: drop-shadow(0 4px 10px rgba(0,0,0,.35)); }
 
 /* вход: росчерки → слово → логотипы → плашки выезжают (хозяева слева, гости справа) → шапка; уход — в обратном порядке */
 .sp-head .sp-l, .sp-head .sp-r, .sp-name, .sp-city, .sp-c, .sp-partners { opacity: 0; transition: opacity .25s ease-in, transform .25s ease-in, color .8s; }

@@ -196,7 +196,7 @@
       goal: { team: null, n: 0, author: '' },
       show: { bug: true, title: null, splash: false, partners: true },
       title_custom: { h: '', s: '' },
-      cfg: { theme: 'fhmr', pos: 'tl', dir: 'up', half: 45, ot: 10, tournament: '', when: '', place: '', stage: '', splash_text: '' }
+      cfg: { theme: 'fhmr', pos: 'tl', dir: 'up', half: 45, ot: 10, tournament: '', when: '', place: '', stage: '', splash_text: '', partners_pos: 'center' }
     };
   }
 

@@ -24,13 +24,13 @@
         <input id="ng-home" placeholder="Хозяева" autocomplete="off">
         <input id="ng-home-c" type="color" value="#c8102e" aria-label="Цвет хозяев">
         <input id="ng-home-city" class="city" maxlength="40" placeholder="Город" autocomplete="off" aria-label="Город хозяев">
-        <select id="ng-home-l" class="city" aria-label="Логотип хозяев"></select>
+        <details id="ng-home-l" class="lsel city"><summary></summary></details>
       </div>
       <div class="team-edit">
         <input id="ng-away" placeholder="Гости" autocomplete="off">
         <input id="ng-away-c" type="color" value="#1d4ed8" aria-label="Цвет гостей">
         <input id="ng-away-city" class="city" maxlength="40" placeholder="Город" autocomplete="off" aria-label="Город гостей">
-        <select id="ng-away-l" class="city" aria-label="Логотип гостей"></select>
+        <details id="ng-away-l" class="lsel city"><summary></summary></details>
       </div>
       <button id="ng-create" class="btn primary wide">Создать матч</button>
     </div>
@@ -163,6 +163,7 @@
           <label class="switch"><span>Табло</span><input type="checkbox" role="switch" id="sw-bug"><i aria-hidden="true"></i></label>
           <label class="switch"><span>Заглушка <small>на весь экран</small></span><input type="checkbox" role="switch" id="sw-splash"><i aria-hidden="true"></i></label>
           <label class="switch"><span>Логотипы партнёров</span><input type="checkbox" role="switch" id="sw-partners"><i aria-hidden="true"></i></label>
+          <div class="seg" data-cfg="partners_pos" data-def="center"><button data-v="left">Слева</button><button data-v="center">По центру</button></div>
           <p class="muted small" id="splash-note">Когда заглушка включена, табло и Title на экране скрыты.</p>
         </div>
         <div class="card">
@@ -200,14 +201,14 @@
             <input id="in-home-s" data-sync="home.short" class="short" maxlength="4" placeholder="ХОЗ" autocomplete="off" aria-label="Коротко">
             <input id="in-home-c" data-sync="home.color" type="color" aria-label="Цвет хозяев">
             <input id="in-home-city" class="city" data-sync="home.city" maxlength="40" placeholder="Город" autocomplete="off" aria-label="Город хозяев">
-            <select id="in-home-l" class="logo-sel" data-sync="home.logo" aria-label="Логотип хозяев"></select>
+            <details id="in-home-l" class="lsel logo-sel" data-sync="home.logo"><summary></summary></details>
           </div>
           <div class="team-edit">
             <input id="in-away" data-sync="away.name" placeholder="Гости" autocomplete="off">
             <input id="in-away-s" data-sync="away.short" class="short" maxlength="4" placeholder="ГОС" autocomplete="off" aria-label="Коротко">
             <input id="in-away-c" data-sync="away.color" type="color" aria-label="Цвет гостей">
             <input id="in-away-city" class="city" data-sync="away.city" maxlength="40" placeholder="Город" autocomplete="off" aria-label="Город гостей">
-            <select id="in-away-l" class="logo-sel" data-sync="away.logo" aria-label="Логотип гостей"></select>
+            <details id="in-away-l" class="lsel logo-sel" data-sync="away.logo"><summary></summary></details>
           </div>
           <p class="muted small">Короткое имя (3–4 буквы) — для табло; пустое = первые 3 буквы названия.</p>
           <button class="btn primary wide" data-act="teams">Сохранить</button>

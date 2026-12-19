@@ -237,7 +237,7 @@
     $$('[data-act="title"]').forEach(function (b) { b.classList.toggle('on', doc.show.title === b.dataset.v); });
     // настройки
     $$('.seg[data-cfg]').forEach(function (s) {
-      var v = String(doc.cfg[s.dataset.cfg]);
+      var v = String(doc.cfg[s.dataset.cfg] == null ? s.dataset.def : doc.cfg[s.dataset.cfg]);
       $$('button', s).forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); });
     });
     var link = new URL('overlay.html?game=' + encodeURIComponent(game_id), location.href).href;
@@ -488,9 +488,32 @@
   TEAMS.forEach(function (tm) {
     [$('#in-' + tm + '-l'), $('#ng-' + tm + '-l')].forEach(fillLogos);
   });
-  function fillLogos(s) {
-    s.add(new Option('— нет —', ''));
-    ((window.BANDY_LOGOS && window.BANDY_LOGOS.teams) || []).forEach(function (l) { s.add(new Option(l.name, l.id)); });
+  // Выбор логотипа с картинками: <details> + radio; .value работает как у <select>
+  function fillLogos(d) {
+    var items = [{ id: '', name: '— нет —' }].concat((window.BANDY_LOGOS && window.BANDY_LOGOS.teams) || []);
+    var sum = d.querySelector('summary'), box = document.createElement('div'), cur = '';
+    box.className = 'lsel-list'; box.setAttribute('role', 'radiogroup'); box.setAttribute('aria-label', 'Логотип');
+    d.appendChild(box);
+    function pic(l) { var i = document.createElement('img'); i.alt = ''; if (l.src) i.src = l.src; else i.style.visibility = 'hidden'; return i; }
+    function row(l) {
+      var lb = document.createElement('label'), r = document.createElement('input'), t = document.createElement('span');
+      lb.className = 'lsel-r'; r.type = 'radio'; r.name = d.id; r.value = l.id; t.textContent = l.name;
+      lb.appendChild(r); lb.appendChild(pic(l)); lb.appendChild(t); box.appendChild(lb);
+    }
+    items.forEach(row);
+    function show(id) {
+      var l = items.filter(function (x) { return x.id === id; })[0];
+      if (!l) { l = { id: id, name: id + ' (файл не найден)' }; items.push(l); row(l); }
+      cur = id;
+      $$('input', box).forEach(function (r) { r.checked = r.value === id; });
+      sum.textContent = '';
+      var s = document.createElement('small'), b = document.createElement('b');
+      s.textContent = 'Логотип'; b.textContent = l.name;
+      sum.appendChild(s); sum.appendChild(pic(l)); sum.appendChild(b);
+    }
+    Object.defineProperty(d, 'value', { get: function () { return cur; }, set: function (v) { show(v == null ? '' : String(v)); } });
+    box.addEventListener('change', function (e) { show(e.target.value); d.dataset.dirty = '1'; d.open = false; sum.focus(); });
+    show('');
   }
   function saveTeams() {
     var d = {};
@@ -502,7 +525,7 @@
       d[tm + '.city'] = $('#in-' + tm + '-city').value.trim().slice(0, 40);
       d[tm + '.logo'] = $('#in-' + tm + '-l').value;
     });
-    clean('#tab-cfg .team-edit input, #tab-cfg .team-edit select');
+    clean('#tab-cfg .team-edit input, #tab-cfg .team-edit .lsel');
     upd(d, 'Команды сохранены');
   }
   // короткое имя следует за названием, пока оператор его не переписал

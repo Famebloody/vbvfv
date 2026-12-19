@@ -194,7 +194,7 @@
     }
   }
   // Текст заставки с подгонкой: названия — до 540 px (плашка растёт до предела колонки), города — до 600 px (с полями плашки)
-  var FIT = { spHn: [540, 34], spAn: [540, 34], spHc: [600], spAc: [600], spTour: [820], spStage: [820] };
+  var FIT = { spHn: [540, 40], spAn: [540, 40], spHc: [600], spAc: [600], spTour: [820], spStage: [820] };
   function setFit(id, v) {
     var el = $(id);
     if (el._w === v) return;
@@ -202,7 +202,7 @@
     if (v) fitWord(el, FIT[id][0], FIT[id][1]);
   }
   function refit() {
-    var we = $('spWord'); if (we._w) fitWord(we, 1760);
+    var we = $('spWord'); if (we._w) fitWord(we, 1824);
     Object.keys(FIT).forEach(function (id) { var el = $(id); if (el._w) fitWord(el, FIT[id][0], FIT[id][1]); });
   }
 
@@ -231,12 +231,13 @@
     $('spPlace').hidden = !str(cfg.place);
     setFit('spTour', str(cfg.tournament)); setFit('spStage', str(cfg.stage));
     $('spPart').hidden = (doc.show || {}).partners === false;
+    $('spPart').classList.toggle('c', cfg.partners_pos !== 'left');
     // матч начался: не 1-й тайм, часы идут/шли или уже есть голы
     var started = doc.period !== 'h1' || !!c.running || (c.base || 0) > 0 || score(h) + score(a) > 0;
     var so = (h.so || []).length + (a.so || []).length;
     var word = str(cfg.splash_text) || (!started ? 'Скоро начало' : doc.period === 'brk' ? 'Перерыв' : doc.period === 'end' ? 'Матч окончен' : B.periodLabel(doc.period));
     var we = $('spWord');
-    if (we._w !== word) { we._w = word; setHTML(we, label(word)); fitWord(we, 1760); }
+    if (we._w !== word) { we._w = word; setHTML(we, label(word)); fitWord(we, 1824); }
     setText($('spSc'), started ? score(h) + ':' + score(a) : '');
     $('spSc').parentNode.hidden = !started;
     setHTML($('spSo'), started && so ? '<span class="lc">12-м: ' + B.soScore(h) + ':' + B.soScore(a) + '</span>' : '');
@@ -368,6 +369,7 @@
     d.cfg.when = '20 декабря 13:00'; d.cfg.place = 'г. Арсеньев, стадион "Восток"';
     d.cfg.tournament = 'Чемпионат России • Высшая лига 2026-2027'; d.cfg.stage = '1 этап | Группа А';
     if (q('theme')) d.cfg.theme = q('theme');
+    if (q('pp')) d.cfg.partners_pos = q('pp');
     var p = q('p');
     if (p && B.PERIODS.some(function (x) { return x.id === p; })) { d.period = p; d.home.score = 2; d.away.score = 1; }
     d.show.splash = true;
