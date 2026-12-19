@@ -193,8 +193,8 @@
       for (var f = min; f > 20; f -= 2) { el.style.fontSize = f + 'px'; if (el.scrollHeight <= f * 2.3) break; }
     }
   }
-  // Текст заставки с подгонкой: названия — до 540 px (плашка растёт до предела колонки), города — до 600 px (с полями плашки)
-  var FIT = { spHn: [540, 40], spAn: [540, 40], spHc: [600], spAc: [600], spTour: [820], spStage: [820] };
+  // Текст заставки с подгонкой: названия — до 460 px (плашка растёт до предела колонки), города — до 600 px (с полями плашки)
+  var FIT = { spHn: [460, 44], spAn: [460, 44], spHc: [600], spAc: [600], spTour: [820], spStage: [820] };
   function setFit(id, v) {
     var el = $(id);
     if (el._w === v) return;

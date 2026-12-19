@@ -166,7 +166,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: transparent;
 /* росчерки по углам: слева сверху цвет хозяев, справа снизу — гостей */
 .sp-st { position: absolute; inset: 0; pointer-events: none; }
 .sp-st.home { --c: var(--hc, #888); }
-.sp-st.away { --c: var(--ac, #888); transform: rotate(180deg); -webkit-mask: radial-gradient(circle at 160px 280px, transparent 170px, #000 360px); mask: radial-gradient(circle at 160px 280px, transparent 170px, #000 360px); }
+.sp-st.away { --c: var(--ac, #888); transform: rotate(180deg); -webkit-mask: radial-gradient(circle at 160px 280px, transparent 110px, #000 210px); mask: radial-gradient(circle at 160px 280px, transparent 110px, #000 210px); }
 .sp-st i { position: absolute; left: -80px; height: 46px; background: linear-gradient(90deg, var(--c) 40%, transparent);
   clip-path: polygon(0 30%, 100% 0, 85% 100%, 0 75%); transform: rotate(-22deg) translateX(-140%); transform-origin: 0 50%;
   transition: transform .5s cubic-bezier(.6,0,.8,.2), background-color .8s; }
@@ -214,7 +214,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: transparent;
   filter: drop-shadow(0 0 1px #fff) drop-shadow(0 6px 0 #07204f) drop-shadow(4px 8px 0 #07172c) drop-shadow(0 0 22px rgba(90,170,255,.8)); }
 .sp-word span, .sp-word .lc { white-space: nowrap !important; }
 .sp-word .lc { display: inline; }
-.sp-word span:not(.lc) { display: block; font-family: 'Russo One', var(--font); font-size: 290px; font-weight: 400; line-height: 1; letter-spacing: 4px; padding: 0 .12em;
+.sp-word span:not(.lc) { display: block; font-family: 'Russo One', var(--font); font-size: 290px; font-weight: 400; line-height: 1; letter-spacing: 4px; padding: .2em .12em 0; margin-top: -.2em;
   color: transparent; background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(207,230,255,.6) 55%, rgba(143,191,238,.55)), url("logos/texture-ice.jpg") center / 100% 100%, var(--sp-w2);
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   -webkit-text-stroke: 1.5px #f4faff; paint-order: stroke fill;
@@ -245,16 +245,16 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: transparent;
 .sp-tx { display: block; font-family: 'Russo One', var(--font); font-weight: 400; line-height: 1.1; text-shadow: none; transform: skewX(-10deg);
   color: #fff; -webkit-text-stroke: 1px #dceeff; paint-order: stroke fill;
   text-shadow: 2px 2px 0 #8ab9e5, 4px 5px 0 #19385e, 6px 8px 0 #07172c, 0 3px 0 #061a40, 0 0 12px rgba(80,160,255,.5); }
-.sp-name { margin-top: 18px; min-height: 100px; padding: 6px 50px; max-width: 640px; }
-.sp-name .sp-tx { font-size: 76px; letter-spacing: 1px; max-width: 540px; text-align: center; }
-.sp-name .sp-tx.wrap { white-space: normal; line-height: 1.05; }
+.sp-name { margin-top: 18px; min-height: 100px; padding: 6px 50px; max-width: 560px; }
+.sp-name .sp-tx { font-size: 76px; letter-spacing: 1px; max-width: 460px; text-align: center; }
+.sp-name .sp-tx.wrap { white-space: normal; line-height: 1.05; text-wrap: balance; }
 /* косые полосы цвета команды по бокам плашки названия */
-.sp-name .sx { position: absolute; top: 8px; bottom: 8px; width: 240px; z-index: -2; transform: skewX(-18deg);
+.sp-name .sx { position: absolute; top: 8px; bottom: 8px; width: 120px; z-index: -2; transform: skewX(-18deg);
   --g: linear-gradient(var(--tc, #888), var(--tc, #888));
   background: var(--g) 100% 0 / 100% 30% no-repeat, var(--g) 100% 50% / 74% 28% no-repeat, var(--g) 100% 100% / 48% 30% no-repeat;
   filter: drop-shadow(0 0 1px rgba(2,8,26,.8)) drop-shadow(0 0 14px var(--tc, #888)); transition: background-color .8s; }
-.sp-name .sx.l { right: calc(100% - 14px); -webkit-mask: linear-gradient(90deg, transparent, #000 75%); mask: linear-gradient(90deg, transparent, #000 75%); }
-.sp-name .sx.r { left: calc(100% - 14px); background-position: 0 0, 0 50%, 0 100%; -webkit-mask: linear-gradient(270deg, transparent, #000 75%); mask: linear-gradient(270deg, transparent, #000 75%); }
+.sp-name .sx.l { right: calc(100% - 14px); -webkit-mask: linear-gradient(90deg, transparent, #000 25%); mask: linear-gradient(90deg, transparent, #000 25%); }
+.sp-name .sx.r { left: calc(100% - 14px); background-position: 0 0, 0 50%, 0 100%; -webkit-mask: linear-gradient(270deg, transparent, #000 25%); mask: linear-gradient(270deg, transparent, #000 25%); }
 .sp-city { height: 52px; margin-top: 10px; padding: 0 36px; font: italic 700 34px/1 'Fira XC', var(--font); letter-spacing: 8px; max-width: 600px; }
 .sp-city::before { background: linear-gradient(135deg, #0a1d44, #05122e 75%); border: 1px solid rgba(120,190,255,.5); }
 .sp-city::after { content: ""; position: absolute; left: 6%; right: 6%; bottom: -7px; height: 2px; transform: skewX(-18deg); background: linear-gradient(90deg, transparent, #b4d7ff 25%, #b4d7ff 75%, transparent); box-shadow: 0 0 6px rgba(120,190,255,.7); }
