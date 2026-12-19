@@ -1,0 +1,14 @@
+# graphify generated knowledge graph
+graphify-out/
+
+# editor
+.vscode/
+
+# OS junk
+Thumbs.db
+.DS_Store
+
+# Firebase emulator
+firestore-debug.log
+*-debug.log
+.firebase/

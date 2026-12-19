@@ -25,6 +25,11 @@
           </div>
           <div class="panel-body">
             <div class="panel-body">
+              <label for="sport">Вид спорта</label>
+              <select id="sport" style="font-size: 18px; width: 100%; padding: 10px; margin-bottom: 10px;">
+                <option value="volleyball">Волейбол</option>
+                <option value="bandy">Хоккей с мячом</option>
+              </select>
               <label for="game_id">Game ID</label>
               <input id="game_id" value="demo" style="flex: 1; font-size: 18px; width: 100%; padding: 10px;">
             </div>
@@ -91,15 +96,36 @@
         document.body.removeChild(textarea);
       }
 
-      $("#game_id").change(function () {
-        console.log($(this).val());
-        scoreboard_url = window.location.href.replace(/\/[^\/]*$/, "/scoreboard.html?game=" + $(this).val());
-        ctl_url = window.location.href.replace(/\/[^\/]*$/, "/ctl.html?game=" + $(this).val());
+      var SPORTS = {
+        volleyball: { scoreboard: 'scoreboard.html', ctl: 'ctl.html', scoreboardLabel: 'Табло', ctlLabel: 'Управление' },
+        bandy: { scoreboard: 'bandy/overlay.html', ctl: 'bandy/ctl.html', scoreboardLabel: 'Оверлей для OBS', ctlLabel: 'Пульт управления' }
+      };
+
+      function updateLinks() {
+        var sport = SPORTS[$("#sport").val()] || SPORTS.volleyball;
+        var id = encodeURIComponent($("#game_id").val());
+        var base = window.location.href.split(/[?#]/)[0].replace(/\/[^\/]*$/, "/");
+        scoreboard_url = base + sport.scoreboard + "?game=" + id;
+        ctl_url = base + sport.ctl + "?game=" + id;
+        $(".scoreboard-btn").text(sport.scoreboardLabel);
+        $(".ctl-btn").text(sport.ctlLabel);
         $(".ctl-btn").attr('href', ctl_url);
-        $("#ctl_link").html(ctl_url);
+        $("#ctl_link").text(ctl_url);
         $(".scoreboard-btn").attr('href', scoreboard_url);
-        $("#scoreboard_link").html(scoreboard_url);
+        $("#scoreboard_link").text(scoreboard_url);
+      }
+
+      $("#game_id").change(updateLinks);
+
+      $("#sport").change(function () {
+        try { localStorage.setItem('vbvfv_sport', $(this).val()); } catch (e) { }
+        updateLinks();
       });
+
+      try {
+        var savedSport = localStorage.getItem('vbvfv_sport');
+        if (savedSport && SPORTS[savedSport]) $("#sport").val(savedSport);
+      } catch (e) { }
 
       $("#copy_scoreboard_btn").click(function () {
         if (scoreboard_url) copyToClipboard(scoreboard_url, 'copy_scoreboard_btn');

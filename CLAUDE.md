@@ -1,0 +1,54 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+A static web scoreboard (volleyball; bandy / хоккей с мячом under `docs/bandy/`), served from `docs/` (GitHub Pages layout). No build, no bundler, no package.json — edit files and open them in a browser. jQuery + Firebase loaded via local vendored scripts in `docs/js/`.
+
+State lives entirely in a single Firestore document per game: collection `volleyball`, doc id = the `?game=<id>` query param (default `test1`). There is no server code; both the control panel and the display subscribe to the same doc and sync in realtime.
+
+## Three pages
+
+- `index.html` — generates a random game id (uuid) and builds shareable links to the other two pages. A sport selector (remembered in `localStorage` key `vbvfv_sport`) switches the links between volleyball (`scoreboard.html` / `ctl.html`) and bandy (`bandy/overlay.html` / `bandy/ctl.html`).
+- `ctl.html` + `js/ctl.js` — the operator's control panel. Writes to Firestore via `update_db()` / `scoreboard_query.update()`. Reset (`.reset-btn`) does a full `.set()` and is what creates the doc.
+- `scoreboard.html` + `js/scoreboard.js` — the display/overlay (for OBS etc.). Read-only `onSnapshot` listener that animates the DOM.
+
+`js/common.js` is shared by ctl and scoreboard: Firebase config, `getParameterByName`, and the `scoreboard_query` doc reference. It must load before the page-specific script.
+
+## The `show` field is a bitmask
+
+`scoreboard.js` reads `show` bit by bit; `ctl.js` writes specific combined values via `.show-select[data-val]` buttons. Bits:
+
+- `1` — top score table visible
+- `2` — big lower-third table slides in
+- `4` — custom label visible
+- `8` — (with bit 2) hide the time/bottom rows
+
+So `6` = big table + label, `14` = big table + label + hidden time. Changing display logic means keeping these two files in agreement.
+
+## Conventions that matter
+
+- Scores/fouls are stored as numbers; `ctl.js` guards against going below 0. Periods are clamped 1–5 in `.period-btn`, which also auto-increments the set-winner's foul count (used here as a set/games-won counter) and zeroes scores.
+- Local Firestore emulator: `common.js` auto-points at `localhost:8080` (no SSL) when on localhost/127.0.0.1.
+- Firebase config (incl. apiKey) is committed in `common.js` — this is normal for client-side Firebase; access is controlled by Firestore security rules, not by hiding the key.
+
+## Bandy (хоккей с мячом) — `docs/bandy/`
+
+Separate engine; the volleyball pages and `docs/js/*` are not touched by it. Full spec and acceptance scenarios: `PLAN.md`.
+
+- `bandy/ctl.html` (+ `ctl.css`, `ctl.js`) — adaptive operator panel (mobile + desktop, hotkeys). `bandy/overlay.html` (+ `overlay.css`, `overlay.js`) — HTML/CSS overlay, 1920×1080 stage, transparent background, CSS animations, no jQuery, no PNG for layout (logos only, via logos.js).
+- `bandy/core.js` — pure shared logic, no DOM/Firebase: `window.BANDY` in the browser, `module.exports` in Node (clock view, periods, penalties, shootout, `defaults()`). With `cfg.dir: 'up'` the clock runs continuously across periods — 2nd half 45:00→90:00, extra time 90→100→110 — via `BANDY.displayBase(doc)`; with `'down'` each period counts from its length to 0:00. Put any rule/time math here, not in the pages.
+- Both pages load `../js/firebase-app.js`, `../js/firebase-firestore.js`, `../js/common.js` (same `scoreboard_query` / `?game=` / emulator logic; Firebase 6.1.1 namespaced API).
+- Same collection `volleyball`; the doc is marked `sport: 'bandy'`. Fields: `home`/`away` `{ name, short, color, score, logo (id из BANDY_LOGOS.teams или ''), pens: [{id, no, kind: '5'|'10'|'match', start}], so: [1,0,…] }`, `period` (`h1`→`brk`→`h2`→`ot1`→`ot2`→`so`→`end`), `clock { running, base, at, carry, added, sync, undo }`, `goal { team, n, at, ts }` (overlay animates when `n` changes; `goal.author` больше не используется — поле автора убрано), `show { bug, title, splash, partners }` (`title`: null|`intro`|`break`|`final`|`custom`; `splash`: bool, full-screen splash; `partners`: bool, undefined = true — ряд логотипов партнёров), `title_custom { h, s }`, `cfg { theme: fhmr|light|dark|ice, pos: tl|bc, dir: up|down, half, ot, tournament, when, place, stage, splash_text }` (`when` date/time, `place`, `stage`, `splash_text` — strings; `splash_text` — свой текст заставки). Old docs lack `show.splash`/`cfg.when|place|stage`: read as `show.splash === true`, `cfg.when || ''`. Writes are `update()` with dot paths; arrays `pens`/`so` are written whole; reset = `set(BANDY.defaults(...))`.
+  - `clock.sync` — `serverTimestamp()` written by ctl on load, on every start/pause/edit and every 15 s while running (offset source for reloaded pages). `clock.undo` — `{period, carry, base, added}` | null, snapshot taken before advancing the period; «◀» restores it (one level).
+  - `goal.at` — matchMs of the goal («Вернуть №X» only for penalties with `start < goal.at`; early return after a conceded goal is an operator button for 5- and 10-min penalties — by the rules some 10-min penalties are non-returnable, the operator decides); `goal.ts` — `serverTimestamp()` of goal/replay (overlay skips animations older than 15 s); `goal.team` may be null after a goal is undone.
+  - ctl writes: score and `goal.n` via `FieldValue.increment`; −1, penalties and shootout via queued transactions; dangerous actions need a second tap (no `confirm()`).
+- Clock sync without per-second writes: start writes `clock.running: true` + `clock.at: serverTimestamp()`; pause writes `base` (elapsed ms) and `at: null`. Readers compute `elapsed = base + (serverNow − at)` with `serverNow = Date.now() + offset`, clamped to the period length (auto-stop). `offset` = max of samples `value.toMillis() − Date.now()` over server-confirmed changes of `clock.at` / `clock.sync`; before the first sample, a rough estimate from the `Date` header of a HEAD request to the own site.
+- Overlay (stage 3): splash 1920×1080 — ледяной фон по образцу `logo/fill.jpeg` (CSS + SVG feTurbulence, цвета от темы), крупное слово (cfg.splash_text или авто: СКОРО НАЧАЛО / ПЕРЕРЫВ / МАТЧ ОКОНЧЕН / название периода), росчерки цветом хозяев (слева сверху) и гостей (справа снизу), логотипы команд или круги с коротким названием, «×» до старта, затем счёт; дата/место и турнир/стадия мелко сверху; ряд логотипов партнёров снизу слева; enter/exit animation; takes priority over bug and Title. Title is horizontally centred; the bug hides under Title in every position (not only bc). Значок в табло — `logos/partners/fhmr.png`. Текст на цвете команды и на заставке с контуром. Penalty strip: per team under (tl) / above (bc) its name block, same width, column of ≤2 rows + «+N», no team name. Goal animation plays inside the scoring team's name block: только «ГОЛ!». In bc the score sits at screen centre.
+- Logos (stage 4): `docs/bandy/logos.js` задаёт `window.BANDY_LOGOS = {partners:[{src,alt}], teams:[{id,name,src}]}`; файлы в `docs/bandy/logos/partners/` и `logos/teams/`. Чтобы добавить логотип команды — положить файл в `logos/teams/` и дописать строку в `logos.js`. Оверлей берёт `src` только из манифеста по `id`; картинки только через `<img>`. Исходники лежат в `vbvfv/logo/`.
+- ctl (stage 3): label «Табло» (not «Скорбаг»); `role=switch` toggles «Табло» (B) and «Заглушка» (Z); card «Турнир и матч» (tournament, stage, date/time, place, select «Логотип» у команд, переключатель «Логотипы партнёров», поле «Свой текст заставки»); direct jumps in card «Период» via `advance()`: h2 → «Доп. время» / «Серия 12-м» / «Конец матча»; ot1/ot2 → «Серия 12-м» / «Конец матча»; so, h1, brk → «Конец матча»; undo ◀ via `clock.undo`; double tap while period time has not run out.
+- Stand: external URL https://score.secureload.top/ (Caddy → node server :5600, root `docs/`, config `vbvfv-lan` in `D:\Downloads\Soft\Programming\Volleyball\.claude\launch.json`); hostname ≠ localhost → live Firestore. If the PC clock is fast (Windows time sync off), on the local/external stand the preliminary offset from the `Date` header is inaccurate until the first `clock.sync` (≤15 s); on GitHub Pages the header is accurate.
+- Tests: `node tests/core.test.js` (plain `assert`, covers `core.js`).
+- Local testing: the Firestore emulator does not work on the dev machine (port 8080 is in a Windows reserved range; loopback HTTP/2 breaks the network filter). Open pages via `http://vbvfv.localhost:5500` (`common.js` enables the emulator only for `localhost`/`127.0.0.1`), i.e. against the live project, with test ids `zz-claude-test-*` that are deleted afterwards. Local server: `node .claude/serve.js` (outside the repo, in the parent folder).
+- Fonts: `docs/fonts/oswald-500.woff2`, `docs/fonts/oswald-700.woff2` (Oswald, Latin + Cyrillic, from Google Fonts; license `docs/fonts/OFL.txt`).

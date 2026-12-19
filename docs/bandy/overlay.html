@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Хоккей с мячом — оверлей</title>
+<link rel="stylesheet" href="overlay.css">
+<script src="../js/firebase-app.js"></script>
+<script src="../js/firebase-firestore.js"></script>
+<script src="../js/common.js"></script>
+<script src="core.js"></script>
+</head>
+<body>
+<!-- Сцена 1920×1080, масштабируется под окно (overlay.js). OBS: Browser Source 1920×1080. -->
+<div class="stage" id="stage" data-theme="fhmr" data-pos="tl">
+
+  <!-- Табло: [бейдж + хозяева] счёт [гости + часы]; под/над блоком команды — её удаления или серия -->
+  <div class="sb" id="sb">
+    <div class="bug">
+      <div class="tour" id="tour"></div>
+      <div class="side l">
+        <div class="badge"><img src="logos/partners/fhmr.png" alt="ФХМР"></div>
+        <div class="col">
+          <div class="team home" id="ht"><i class="fill"></i><i class="clr" id="hc"></i><span class="nm" id="hn"></span><span class="g1">Гол!</span></div>
+          <div class="pens" id="hp"><div class="pc"></div></div>
+        </div>
+      </div>
+      <div class="score"><span id="hs">0</span><i>:</i><span id="as">0</span></div>
+      <div class="side r">
+        <div class="col">
+          <div class="team away" id="at"><i class="fill"></i><i class="clr" id="ac"></i><span class="nm" id="an"></span><span class="g1">Гол!</span></div>
+          <div class="pens" id="ap"><div class="pc"></div></div>
+        </div>
+        <div class="clock" id="clock"><span class="t"><b id="tm"></b><em id="tx"></em></span><span class="p" id="per"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Title: нижняя треть, по центру (intro / break / final / custom) -->
+  <div class="title" id="title"><div class="top" id="tt"></div><br><div class="bot" id="tb"></div></div>
+
+  <!-- Заглушка на весь экран: фон logos/splash-bg.jpg, крупное слово, команды, партнёры -->
+  <div class="splash" id="splash">
+    <div class="sp-bg"></div>
+    <div class="sp-st home"><i></i><i></i><i></i><i></i></div>
+    <div class="sp-st away"><i></i><i></i><i></i><i></i></div>
+    <div class="sp-head">
+      <div class="sp-l">
+        <div class="sp-when" id="spWhen"></div>
+        <div class="sp-place" id="spPlace"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span id="spPlaceT"></span></div>
+      </div>
+      <div class="sp-r" id="spTour"></div>
+    </div>
+    <div class="sp-word"><span id="spWord"></span></div>
+    <div class="sp-rule"><i></i><b></b><b></b><i></i></div>
+    <div class="sp-mid">
+      <div class="sp-team"><img class="sp-logo" id="spHl" alt=""><div class="sp-disc" id="spHd"><span id="spHs"></span></div><div class="sp-name" id="spHn"></div></div>
+      <div class="sp-c"><div class="sp-score" id="spSc"></div><div class="sp-so" id="spSo"></div></div>
+      <div class="sp-team"><img class="sp-logo" id="spAl" alt=""><div class="sp-disc" id="spAd"><span id="spAs"></span></div><div class="sp-name" id="spAn"></div></div>
+    </div>
+    <div class="sp-partners" id="spPart"></div>
+  </div>
+</div>
+<script src="logos.js"></script>
+<script src="overlay.js"></script>
+</body>
+</html>

@@ -1,0 +1,342 @@
+// Оверлей хоккея с мячом: только чтение документа игры (onSnapshot), рендер DOM.
+// Зависит от common.js (scoreboard_query, game_id) и core.js (window.BANDY).
+(function () {
+  'use strict';
+
+  var B = window.BANDY;
+  var $ = function (id) { return document.getElementById(id); };
+  var stage = $('stage'), sb = $('sb'), titleEl = $('title'), splashEl = $('splash');
+  var THEMES = ['fhmr', 'light', 'dark', 'ice'];
+  var TITLES = ['intro', 'break', 'final', 'custom'];
+  var SWAP_MS = 900;   // уход графики перед сменой темы/позиции/шаблона Title
+
+  var doc = null;          // последний документ (null — показывать нечего)
+  var offset = 0;          // максимум реальных замеров (serverTimestamp − Date.now())
+  var measured = false;    // был ли хоть один реальный замер
+  var offset0 = 0;         // предварительный offset по заголовку Date сайта — только до первого замера
+  var prevStamps = null;   // { at, sync } (мс) из предыдущего подтверждённого снапшота
+  var prevGoalN = null;    // goal.n из предыдущего снапшота (null — первая загрузка)
+  var prevScore = {};      // для «подпрыгивания» цифры счёта
+  var cur = { theme: null, pos: null, sb: false, title: null, splash: false }; // что сейчас на экране
+  var splashOut = 0;       // до этого момента (Date.now) заглушка уходит — табло/Title не показываем
+  var swapping = false, titleTimer = null, lastReason = '';
+
+  if (!B) { console.error('overlay: core.js не загружен'); return; }
+  if (/[?&]bg=1/.test(location.search)) stage.classList.add('bg');
+
+  // ---------- утилиты ----------
+  function serverNow() { return Date.now() + (measured ? offset : offset0); }
+  // Firestore Timestamp → мс (null, если поля нет)
+  function tsMs(v) { return v && typeof v.toMillis === 'function' ? v.toMillis() : null; }
+  // Замер offset: задержка доставки только занижает его, поэтому храним максимум
+  function sample(ms) {
+    var o = ms - Date.now();
+    offset = measured ? Math.max(offset, o) : o;
+    measured = true;
+  }
+  function setText(el, v) { if (el.textContent !== v) el.textContent = v; }
+  function setHTML(el, v) { if (el._html !== v) { el._html = v; el.innerHTML = v; } }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function shortName(t) { return String(t.short || String(t.name || '').replace(/\s+/g, '').slice(0, 3).toUpperCase()); }
+  // Цвет команды только '#rrggbb', иначе серый (значение идёт в style)
+  function color(t) { return /^#[0-9a-f]{6}$/i.test(t.color) ? t.color : '#888888'; }
+  function score(t) { return Number(t.score) || 0; }
+  // Цвет текста поверх цвета команды: тёмный на светлом фоне
+  function ink(color) {
+    var h = color.slice(1);   // уже проверенный '#rrggbb'
+    var r = parseInt(h.substr(0, 2), 16), g = parseInt(h.substr(2, 2), 16), b = parseInt(h.substr(4, 2), 16);
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.65 ? '#0e0e0e' : '#fff';
+  }
+  function restart(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+
+  // ---------- масштаб сцены ----------
+  function fit() { stage.style.transform = 'scale(' + Math.min(innerWidth / 1920, innerHeight / 1080) + ')'; }
+  addEventListener('resize', fit); fit();
+
+  // ---------- видимость: скорбаг, Title, смена темы/позиции ----------
+  function layout() {
+    if (!doc) { setSb(false); setTitle(null); setSplash(false); return; }
+    var cfg = doc.cfg || {};
+    var theme = THEMES.indexOf(cfg.theme) >= 0 ? cfg.theme : 'fhmr';
+    var pos = cfg.pos === 'bc' ? 'bc' : 'tl';
+    var show = doc.show || {}, splash = show.splash === true;
+    if (cur.theme === null || splash || cur.splash) {   // первый показ или под заглушкой — без ухода (цвета заглушки меняются плавно)
+      stage.dataset.theme = cur.theme = theme;
+      stage.dataset.pos = cur.pos = pos;
+    } else if (theme !== cur.theme || pos !== cur.pos) {
+      if (!swapping) {                  // увести всё, сменить оформление, вернуть
+        swapping = true;
+        setSb(false); setTitle(null);
+        setTimeout(function () { swapping = false; cur.theme = null; layout(); }, SWAP_MS);
+      }
+      return;
+    }
+    setSplash(splash);
+    if (swapping) return;
+
+    var blocked = splash || Date.now() < splashOut;     // заглушка закрывает табло и Title
+    var t = !blocked && TITLES.indexOf(show.title) >= 0 ? show.title : null;
+    var sbOn = !blocked && !!show.bug && !t;            // Title вытесняет табло в любой позиции
+    // один уходит — другой входит с задержкой, чтобы не наложиться
+    if (sbOn !== cur.sb) sb.classList.toggle('late', sbOn && !!cur.title && !t);
+    if (!!t !== !!cur.title) titleEl.classList.toggle('late', !!t && cur.sb && !sbOn);
+    setSb(sbOn);
+    setTitle(t);
+  }
+
+  function setSb(on) {
+    if (on === cur.sb) return;
+    cur.sb = on;
+    sb.classList.toggle('on', on);
+    if (!on) ['ht', 'at'].forEach(function (id) { $(id).classList.remove('goal'); });
+    if (!on) ['hs', 'as'].forEach(function (id) { $(id).classList.remove('pulse'); });
+  }
+
+  function setSplash(on) {
+    if (on === cur.splash) return;
+    cur.splash = on;
+    splashEl.classList.toggle('on', on);
+    if (!on) { splashOut = Date.now() + 1000; setTimeout(layout, 1050); }   // вернуть табло/Title после ухода заглушки
+  }
+
+  function setTitle(kind) {
+    if (kind === cur.title) { if (kind && !titleTimer) fillTitle(kind); return; }
+    clearTimeout(titleTimer); titleTimer = null;
+    var wasShown = !!cur.title;
+    cur.title = kind;
+    if (!kind) { titleEl.classList.remove('on'); return; }
+    if (wasShown) {                     // другой шаблон поверх показанного: увести и вернуть
+      titleEl.classList.remove('on');
+      titleTimer = setTimeout(function () {
+        titleTimer = null;
+        if (!cur.title) return;
+        fillTitle(cur.title); titleEl.classList.remove('late'); titleEl.classList.add('on');
+      }, SWAP_MS);
+      return;
+    }
+    fillTitle(kind);
+    titleEl.classList.add('on');
+  }
+
+  function fillTitle(kind) {
+    var h = doc.home || {}, a = doc.away || {}, cfg = doc.cfg || {};
+    var tour = String(cfg.tournament || '').trim();
+    var clr = function (t) { return '<i class="c" style="background:' + color(t) + '"></i>'; };
+    var nm = function (t) { return '<span>' + esc(t.name || shortName(t)) + '</span>'; };
+    var withScore = clr(h) + nm(h) + '<span class="s">' + score(h) + ' : ' + score(a) + '</span>' + nm(a) + clr(a);
+    var top = '', bot = '';
+    if (kind === 'intro') {
+      top = clr(h) + nm(h) + '<span class="vs">—</span>' + nm(a) + clr(a);
+      bot = esc(tour);
+    } else if (kind === 'break') {
+      top = withScore;
+      bot = 'Перерыв' + (tour ? ' · ' + esc(tour) : '');
+    } else if (kind === 'final') {
+      top = withScore;
+      var so = (h.so || []).length + (a.so || []).length;
+      bot = 'Итог матча' + (so ? ' <span class="lc">(12-м: ' + B.soScore(h) + ':' + B.soScore(a) + ')</span>' : '') + (tour ? ' · ' + esc(tour) : '');
+    } else {
+      var c = doc.title_custom || {};
+      top = '<span>' + esc(c.h) + '</span>';
+      bot = esc(c.s);
+    }
+    setHTML($('tt'), top);
+    setHTML($('tb'), bot);
+  }
+
+  // ---------- данные скорбага (меняются только со снапшотом) ----------
+  function renderBug() {
+    var cfg = doc.cfg || {};
+    ['home', 'away'].forEach(function (k) {
+      var t = doc[k] || {}, p = k === 'home' ? 'h' : 'a';
+      setText($(p + 'n'), shortName(t));
+      $(p + 'c').style.background = color(t);
+      $(p + 'p').style.setProperty('--tc', color(t));
+      var s = String(score(t)), el = $(p + 's');
+      if (el.textContent !== s) {
+        el.textContent = s;
+        if (prevScore[k] != null) { el.classList.remove('pulse'); restart(el, 'bump'); }
+      }
+      prevScore[k] = s;
+    });
+    setText($('tour'), String(cfg.tournament || '').trim());
+    // «Серия 12-м»: «м» строчной (иначе text-transform даёт «12-М»)
+    setHTML($('per'), label(B.periodLabel(doc.period)));
+    fillSplash();
+  }
+
+  function label(s) { return esc(s).replace('12-м', '<span class="lc">12-м</span>'); }
+
+  // ---------- заглушка ----------
+  var LOGOS = window.BANDY_LOGOS || {};   // logos.js (может отсутствовать)
+  // Логотип команды — только по id из манифеста; строку из документа в src не подставляем
+  function teamLogo(id) {
+    return (LOGOS.teams || []).filter(function (x) { return id && x.id === id; })[0] || null;
+  }
+  // Партнёры: ряд <img> из манифеста, строится один раз
+  (LOGOS.partners || []).forEach(function (p) {
+    var img = document.createElement('img');
+    img.src = p.src; img.alt = p.alt || '';
+    $('spPart').appendChild(img);
+  });
+  // Уменьшить шрифт, чтобы строка поместилась по ширине (база — из CSS)
+  function fitWord(el, maxW) {
+    el.style.fontSize = '';
+    for (var i = 0, w; i < 4 && (w = el.scrollWidth) > maxW; i++)   // отступы не масштабируются — пара итераций
+      el.style.fontSize = Math.floor(parseFloat(getComputedStyle(el).fontSize) * maxW / w) + 'px';
+  }
+
+  function fillSplash() {
+    var h = doc.home || {}, a = doc.away || {}, cfg = doc.cfg || {}, c = doc.clock || {};
+    var str = function (v) { return String(v == null ? '' : v).trim(); };
+    splashEl.style.setProperty('--hc', color(h));
+    splashEl.style.setProperty('--ac', color(a));
+    [['H', h], ['A', a]].forEach(function (x) {
+      var d = $('sp' + x[0] + 'd'), img = $('sp' + x[0] + 'l'), lg = teamLogo(x[1].logo), nm = String(x[1].name || shortName(x[1]));
+      d.style.setProperty('--dc', color(x[1]));
+      d.style.setProperty('--dink', ink(color(x[1])));
+      d.classList.toggle('dk', ink(color(x[1])) !== '#fff');
+      setText($('sp' + x[0] + 's'), shortName(x[1]));
+      setText($('sp' + x[0] + 'n'), nm);
+      $('sp' + x[0] + 'n').classList.toggle('long', nm.length > 20);
+      if (lg) { if (img.getAttribute('src') !== lg.src) img.src = lg.src; img.alt = lg.name || ''; }
+      else img.removeAttribute('src');
+      img.onerror = function () { img.dataset.bad = img.getAttribute('src'); img.hidden = true; d.hidden = false; };
+      var ok = !!lg && img.dataset.bad !== lg.src;
+      img.hidden = !ok; d.hidden = ok;
+    });
+    setText($('spWhen'), str(cfg.when));
+    setText($('spPlaceT'), str(cfg.place));
+    $('spPlace').hidden = !str(cfg.place);
+    setHTML($('spTour'), [str(cfg.tournament), str(cfg.stage)].filter(Boolean).map(esc).join('<i>|</i>'));
+    $('spPart').hidden = (doc.show || {}).partners === false;
+    // матч начался: не 1-й тайм, часы идут/шли или уже есть голы
+    var started = doc.period !== 'h1' || !!c.running || (c.base || 0) > 0 || score(h) + score(a) > 0;
+    var so = (h.so || []).length + (a.so || []).length;
+    var word = str(cfg.splash_text) || (!started ? 'Скоро начало' : doc.period === 'brk' ? 'Перерыв' : doc.period === 'end' ? 'Матч окончен' : B.periodLabel(doc.period));
+    var we = $('spWord');
+    if (we._w !== word) { we._w = word; setHTML(we, label(word)); fitWord(we, 1760); }
+    setText($('spSc'), started ? score(h) + ' : ' + score(a) : '');
+    setHTML($('spSo'), started && so ? '<span class="lc">12-м: ' + B.soScore(h) + ':' + B.soScore(a) + '</span>' : '');
+  }
+  // шрифт мог загрузиться позже первого замера — перемерить
+  if (document.fonts) document.fonts.ready.then(function () { var we = $('spWord'); if (we._w) fitWord(we, 1760); });
+
+  // ---------- гол ----------
+  // «ГОЛ!» — только если goal.n вырос и гол свежий (goal.ts < 15 с назад или ts нет),
+  // чтобы после переподключения не играть запоздавшую анимацию
+  function goalCheck() {
+    var g = doc.goal || {}, n = Number(g.n) || 0, ts = tsMs(g.ts);
+    if (prevGoalN !== null && n > prevGoalN) {
+      if (ts === null || serverNow() - ts < 15000) playGoal(g);
+      else console.log('overlay: гол без анимации — устарел на ' + Math.round((serverNow() - ts) / 1000) + ' с');
+    }
+    prevGoalN = n;
+  }
+
+  // «ГОЛ!» в блоке названия забившей команды + пульс её цифры счёта
+  function playGoal(g) {
+    if (g.team !== 'home' && g.team !== 'away') return;   // team может быть null (гол отменён)
+    if (!cur.sb) { console.log('overlay: гол без анимации — табло скрыто'); return; }
+    var t = doc[g.team] || {}, p = g.team === 'home' ? 'h' : 'a', el = $(p + 't');
+    el.style.setProperty('--gc', color(t));
+    el.style.setProperty('--gink', ink(color(t)));
+    el.classList.toggle('dk', ink(color(t)) !== '#fff');
+    restart(el, 'goal');
+    var sc = $(p + 's'); sc.classList.remove('bump'); restart(sc, 'pulse');
+  }
+
+  // ---------- часы и полоска удалений/серии (каждые 250 мс) ----------
+  function tick() {
+    if (!doc) return;
+    var now = serverNow(), v = B.view(doc, now);
+    setText($('tm'), v.main);
+    setText($('tx'), v.extra || '');
+    $('clock').classList.toggle('notime', !v.main);
+    renderSub(now);
+  }
+
+  // Полоски удалений/серии: у каждой команды своя, внутри колонки её блока (ширина = ширине блока)
+  function renderSub(now) {
+    var any = false;
+    ['home', 'away'].forEach(function (k) {
+      var t = doc[k] || {}, el = $(k === 'home' ? 'hp' : 'ap'), html = '';
+      if (doc.period === 'so') {
+        html = '<div class="dots">' + B.soDots(doc.home || {}, doc.away || {})[k].map(function (d) {
+          return d === 1 ? '<span class="g"></span>' : d === 0 ? '<span class="m"></span>' : '<span></span>';
+        }).join('') + '</div><strong>' + B.soScore(t) + '</strong>';
+      } else if (doc.period !== 'end') {            // после матча удаления не показываем
+        var list = B.activePens(t, doc, now);
+        // «до конца» — первыми; остальные по остатку (порядок core.js); 2 строки, дальше «+N» во второй
+        list = list.filter(function (p) { return p.kind === 'match'; })
+          .concat(list.filter(function (p) { return p.kind !== 'match'; }));
+        html = list.slice(0, 2).map(function (p, i) {
+          return '<div class="pr"><span>' + (p.no ? '№' + esc(p.no) : '') + '</span>' +
+            (p.kind === 'match' ? '<b class="m">до конца</b>' : '<b>' + B.fmtLeft(p.left) + '</b>') +
+            (i === 1 && list.length > 2 ? '<em>+' + (list.length - 2) + '</em>' : '') + '</div>';
+        }).join('');
+      }
+      // пустую полоску не очищаем — она схлопывается анимацией со старым содержимым
+      if (html) setHTML(el.firstChild, html);
+      el.classList.toggle('so', doc.period === 'so');
+      el.classList.toggle('has', !!html);
+      any = any || !!html;
+    });
+    sb.classList.toggle('has-sub', any);
+  }
+
+  setInterval(tick, 250);
+
+  // ---------- предварительный offset по заголовку Date своего сайта ----------
+  (function () {
+    var t0 = Date.now();
+    fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+      var t1 = Date.now(), srv = Date.parse(r.headers.get('Date'));   // Date — с точностью до секунды, отсюда +500
+      if (!isNaN(srv)) offset0 = srv + 500 - (t0 + t1) / 2;
+    }).catch(function () {});
+  })();
+
+  // ---------- подписка на документ ----------
+  function hide(reason) {
+    doc = null;
+    if (reason !== lastReason) { console.log('overlay: ничего не показываем — ' + reason); lastReason = reason; }
+    layout();
+  }
+
+  function onSnap(snap) {
+    if (!snap.exists) return hide('документ "' + game_id + '" не найден');
+    var d = snap.data();
+    if (d.sport !== 'bandy') return hide('документ "' + game_id + '" не для хоккея с мячом (sport=' + d.sport + ')');
+    lastReason = '';
+
+    // Замер offset по clock.at и clock.sync (serverTimestamp), только при изменении относительно
+    // предыдущего подтверждённого снапшота: в первом снапшоте значения могут быть старыми.
+    if (!snap.metadata.hasPendingWrites) {
+      var c = d.clock || {}, st = { at: tsMs(c.at), sync: tsMs(c.sync) };
+      if (prevStamps) {
+        if (st.at !== null && st.at !== prevStamps.at) sample(st.at);
+        if (st.sync !== null && st.sync !== prevStamps.sync) sample(st.sync);
+      }
+      prevStamps = st;
+    }
+
+    doc = d;
+    renderBug();
+    layout();
+    goalCheck();
+    tick();
+  }
+
+  // При ошибке подписки графику не трогаем (остаётся последнее состояние) и переподписываемся
+  function subscribe() {
+    scoreboard_query.onSnapshot({ includeMetadataChanges: true }, onSnap, function (err) {
+      console.log('overlay: ошибка подписки (' + err.message + '), переподписка через 7 с');
+      setTimeout(subscribe, 7000);
+    });
+  }
+  subscribe();
+})();
