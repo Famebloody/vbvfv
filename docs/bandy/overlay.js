@@ -183,11 +183,27 @@
     img.src = p.src; img.alt = p.alt || '';
     $('spPart').appendChild(img);
   });
-  // Уменьшить шрифт, чтобы строка поместилась по ширине (база — из CSS)
-  function fitWord(el, maxW) {
-    el.style.fontSize = '';
+  // Уменьшить шрифт, чтобы строка поместилась по ширине (база — из CSS); мельче min — min и перенос (класс wrap)
+  function fitWord(el, maxW, min) {
+    el.style.fontSize = ''; el.classList.remove('wrap');
     for (var i = 0, w; i < 4 && (w = el.scrollWidth) > maxW; i++)   // отступы не масштабируются — пара итераций
       el.style.fontSize = Math.floor(parseFloat(getComputedStyle(el).fontSize) * maxW / w) + 'px';
+    if (min && parseFloat(getComputedStyle(el).fontSize) < min) {   // перенос не больше чем в 2 строки
+      el.classList.add('wrap');
+      for (var f = min; f > 20; f -= 2) { el.style.fontSize = f + 'px'; if (el.scrollHeight <= f * 2.3) break; }
+    }
+  }
+  // Текст заставки с подгонкой: названия — до 540 px (плашка растёт до предела колонки), города — до 600 px (с полями плашки)
+  var FIT = { spHn: [540, 34], spAn: [540, 34], spHc: [600], spAc: [600] };
+  function setFit(id, v) {
+    var el = $(id);
+    if (el._w === v) return;
+    el._w = v; el.textContent = v;
+    if (v) fitWord(el, FIT[id][0], FIT[id][1]);
+  }
+  function refit() {
+    var we = $('spWord'); if (we._w) fitWord(we, 1760);
+    Object.keys(FIT).forEach(function (id) { var el = $(id); if (el._w) fitWord(el, FIT[id][0], FIT[id][1]); });
   }
 
   function fillSplash() {
@@ -201,8 +217,9 @@
       d.style.setProperty('--dink', ink(color(x[1])));
       d.classList.toggle('dk', ink(color(x[1])) !== '#fff');
       setText($('sp' + x[0] + 's'), shortName(x[1]));
-      setText($('sp' + x[0] + 'n'), nm);
-      $('sp' + x[0] + 'n').classList.toggle('long', nm.length > 20);
+      $('sp' + x[0] + 't').style.setProperty('--tc', color(x[1]));
+      setFit('sp' + x[0] + 'n', nm);
+      setFit('sp' + x[0] + 'c', str(x[1].city));
       if (lg) { if (img.getAttribute('src') !== lg.src) img.src = lg.src; img.alt = lg.name || ''; }
       else img.removeAttribute('src');
       img.onerror = function () { img.dataset.bad = img.getAttribute('src'); img.hidden = true; d.hidden = false; };
@@ -220,11 +237,12 @@
     var word = str(cfg.splash_text) || (!started ? 'Скоро начало' : doc.period === 'brk' ? 'Перерыв' : doc.period === 'end' ? 'Матч окончен' : B.periodLabel(doc.period));
     var we = $('spWord');
     if (we._w !== word) { we._w = word; setHTML(we, label(word)); fitWord(we, 1760); }
-    setText($('spSc'), started ? score(h) + ' : ' + score(a) : '');
+    setText($('spSc'), started ? score(h) + ':' + score(a) : '');
+    $('spSc').parentNode.hidden = !started;
     setHTML($('spSo'), started && so ? '<span class="lc">12-м: ' + B.soScore(h) + ':' + B.soScore(a) + '</span>' : '');
   }
   // шрифт мог загрузиться позже первого замера — перемерить
-  if (document.fonts) document.fonts.ready.then(function () { var we = $('spWord'); if (we._w) fitWord(we, 1760); });
+  if (document.fonts) { document.fonts.ready.then(refit); document.fonts.addEventListener('loadingdone', refit); }
 
   // ---------- гол ----------
   // «ГОЛ!» — только если goal.n вырос и гол свежий (goal.ts < 15 с назад или ts нет),
@@ -338,5 +356,22 @@
       setTimeout(subscribe, 7000);
     });
   }
-  subscribe();
+  // ?demo=1 — проверка вида без Firestore: пример из BANDY.defaults(); &p=<период> — после старта (счёт 2:1),
+  // &theme=<тема>, &hn= / &an= — свои названия (проверка длинных)
+  function demo() {
+    var q = function (k) { var m = location.search.match(new RegExp('[?&]' + k + '=([^&]*)')); return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : ''; };
+    var d = B.defaults({ homeName: q('hn') || 'Восток', homeColor: '#e11d2e', awayName: q('an') || 'Кузбасс-2', awayColor: '#ff8a1d' });
+    d.home.city = 'Арсеньев'; d.home.logo = 'vostok';
+    d.away.city = 'Кемерово'; d.away.logo = 'kuzbass';
+    d.cfg.when = '20 декабря 13:00'; d.cfg.place = 'г. Арсеньев, стадион "Восток"';
+    d.cfg.tournament = 'Высшая лига 2026/2027'; d.cfg.stage = '7 тур';
+    if (q('theme')) d.cfg.theme = q('theme');
+    var p = q('p');
+    if (p && B.PERIODS.some(function (x) { return x.id === p; })) { d.period = p; d.home.score = 2; d.away.score = 1; }
+    d.show.splash = true;
+    doc = d; renderBug(); layout(); tick();
+    console.log('overlay: демо-режим, Firestore не используется');
+  }
+
+  if (/[?&]demo=1(&|$)/.test(location.search)) demo(); else subscribe();
 })();

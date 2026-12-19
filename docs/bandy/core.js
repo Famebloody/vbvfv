@@ -174,6 +174,7 @@
     return {
       name: name,
       short: name.replace(/\s+/g, '').slice(0, 3).toUpperCase(),
+      city: '',
       color: color,
       score: 0,
       pens: [],

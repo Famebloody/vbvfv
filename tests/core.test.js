@@ -236,7 +236,7 @@ test('серия: soScore и soDots', function () {
 test('defaults', function () {
   var d = B.defaults({ homeName: 'Динамо Москва', awayName: 'СКА-Нефтяник', homeColor: '#1e40af', awayColor: '#dc2626' });
   assert.strictEqual(d.sport, 'bandy');
-  assert.deepStrictEqual(d.home, { name: 'Динамо Москва', short: 'ДИН', color: '#1e40af', score: 0, pens: [], so: [], logo: '' });
+  assert.deepStrictEqual(d.home, { name: 'Динамо Москва', short: 'ДИН', city: '', color: '#1e40af', score: 0, pens: [], so: [], logo: '' });
   assert.strictEqual(d.away.short, 'СКА');
   assert.strictEqual(d.away.logo, '');
   assert.strictEqual(d.period, 'h1');

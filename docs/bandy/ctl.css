@@ -123,6 +123,7 @@ body[data-tab=match] #tab-match, body[data-tab=pens] #tab-pens, body[data-tab=sh
 /* ===== Настройки ===== */
 .team-edit { display: flex; gap: 6px; margin-bottom: 8px; }
 .team-edit .short { width: 76px; flex: none; text-transform: uppercase; text-align: center; font-weight: 700; }
+.team-edit .city { flex: 1 1 100%; }
 .team-edit .logo-sel { flex: 1 1 100%; min-width: 0; }
 .team-edit { flex-wrap: wrap; }
 .team-edit > input:first-child { flex: 1 1 140px; width: auto; }

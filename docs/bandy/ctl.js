@@ -488,6 +488,7 @@
       d[tm + '.name'] = name;
       d[tm + '.short'] = ($('#in-' + tm + '-s').value.trim() || shortOf(name)).toUpperCase().slice(0, 4);
       d[tm + '.color'] = $('#in-' + tm + '-c').value;
+      d[tm + '.city'] = $('#in-' + tm + '-city').value.trim().slice(0, 40);
       d[tm + '.logo'] = $('#in-' + tm + '-l').value;
     });
     clean('#tab-cfg .team-edit input, #tab-cfg .team-edit select');

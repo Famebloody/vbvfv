@@ -46,17 +46,20 @@
     <div class="sp-st away"><i></i><i></i><i></i><i></i></div>
     <div class="sp-head">
       <div class="sp-l">
-        <div class="sp-when" id="spWhen"></div>
-        <div class="sp-place" id="spPlace"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span id="spPlaceT"></span></div>
+        <div class="pl sp-when" id="spWhen"></div>
+        <div class="pl sp-place" id="spPlace"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span id="spPlaceT"></span></div>
       </div>
-      <div class="sp-r" id="spTour"></div>
+      <div class="pl sp-r" id="spTour"></div>
     </div>
     <div class="sp-word"><span id="spWord"></span></div>
-    <div class="sp-rule"><i></i><b></b><b></b><i></i></div>
+    <div class="sp-rule"><i></i><b></b></div>
+    <!-- команды: логотип (или круг), плашка названия с полосами цвета команды, плашка города; между ними счёт -->
     <div class="sp-mid">
-      <div class="sp-team"><img class="sp-logo" id="spHl" alt=""><div class="sp-disc" id="spHd"><span id="spHs"></span></div><div class="sp-name" id="spHn"></div></div>
-      <div class="sp-c"><div class="sp-score" id="spSc"></div><div class="sp-so" id="spSo"></div></div>
-      <div class="sp-team"><img class="sp-logo" id="spAl" alt=""><div class="sp-disc" id="spAd"><span id="spAs"></span></div><div class="sp-name" id="spAn"></div></div>
+      <div class="sp-team home" id="spHt"><div class="sp-lg"><img class="sp-logo" id="spHl" alt=""><div class="sp-disc" id="spHd"><span id="spHs"></span></div></div>
+        <div class="pl sp-name"><i class="sx l"></i><span class="sp-tx" id="spHn"></span><i class="sx r"></i></div><div class="pl sp-city" id="spHc"></div></div>
+      <div class="sp-c"><div class="pl sp-score"><span class="sp-tx" id="spSc"></span></div><div class="sp-so" id="spSo"></div></div>
+      <div class="sp-team away" id="spAt"><div class="sp-lg"><img class="sp-logo" id="spAl" alt=""><div class="sp-disc" id="spAd"><span id="spAs"></span></div></div>
+        <div class="pl sp-name"><i class="sx l"></i><span class="sp-tx" id="spAn"></span><i class="sx r"></i></div><div class="pl sp-city" id="spAc"></div></div>
     </div>
     <div class="sp-partners" id="spPart"></div>
   </div>

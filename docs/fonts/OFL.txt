@@ -1,4 +1,6 @@
-Copyright 2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont)
+Copyright 2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont)  — oswald-*.woff2
+Copyright (c) 2011-2012, Jovanny Lemonad (jovanny.ru), with Reserved Font Name "Russo One"  — russo-one-*.woff2
+Copyright 2012-2018, The Mozilla Foundation and Telefonica S.A. (Fira Sans Extra Condensed)  — fira-xc-*.woff2
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
