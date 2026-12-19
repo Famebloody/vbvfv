@@ -23,10 +23,14 @@
       <div class="team-edit">
         <input id="ng-home" placeholder="Хозяева" autocomplete="off">
         <input id="ng-home-c" type="color" value="#c8102e" aria-label="Цвет хозяев">
+        <input id="ng-home-city" class="city" maxlength="40" placeholder="Город" autocomplete="off" aria-label="Город хозяев">
+        <select id="ng-home-l" class="city" aria-label="Логотип хозяев"></select>
       </div>
       <div class="team-edit">
         <input id="ng-away" placeholder="Гости" autocomplete="off">
         <input id="ng-away-c" type="color" value="#1d4ed8" aria-label="Цвет гостей">
+        <input id="ng-away-city" class="city" maxlength="40" placeholder="Город" autocomplete="off" aria-label="Город гостей">
+        <select id="ng-away-l" class="city" aria-label="Логотип гостей"></select>
       </div>
       <button id="ng-create" class="btn primary wide">Создать матч</button>
     </div>
@@ -245,6 +249,7 @@
           <h2>Сброс</h2>
           <p class="muted small">Счёт, время, период, удаления и серия обнуляются. Команды и оформление сохраняются.</p>
           <button class="btn danger wide" data-act="reset">Сбросить матч</button>
+          <button class="btn wide" data-act="newmatch">Новый матч</button>
         </div>
       </section>
     </main>

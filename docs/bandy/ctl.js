@@ -98,7 +98,8 @@
     net.className = 'net' + (md.fromCache ? ' off' : '');
 
     var d = snap.exists ? snap.data({ serverTimestamps: 'estimate' }) : null;
-    if (!d || d.sport !== 'bandy') { doc = null; showNew(d, md.fromCache); return; }
+    if (!d || d.sport !== 'bandy') { doc = null; ngOpen = false; showNew(d, md.fromCache); return; }
+    if (ngOpen) { doc = d; return; }
     var c = d.clock = d.clock || {};
     // замер offset: подтверждённый сервером снапшот, где изменились clock.at / clock.sync
     if (!md.hasPendingWrites && !md.fromCache) {
@@ -127,6 +128,7 @@
 
   // ---------- Экран «Новый матч» ----------
   // fromCache: ответа сервера ещё нет — «документа нет» может быть ложным, создавать нельзя
+  var ngOpen = false;
   function showNew(existing, fromCache) {
     $('#app').hidden = true;
     $('#newgame').hidden = false;
@@ -142,11 +144,18 @@
   }
   $('#ng-create').onclick = function () {
     var create = function () {
+      ngOpen = false;
       var d = B.defaults({
         homeName: $('#ng-home').value.trim(), awayName: $('#ng-away').value.trim(),
         homeColor: $('#ng-home-c').value, awayColor: $('#ng-away-c').value
       });
+      TEAMS.forEach(function (tm) {
+        d[tm].city = $('#ng-' + tm + '-city').value.trim().slice(0, 40);
+        d[tm].logo = $('#ng-' + tm + '-l').value;
+      });
+      d.cfg = Object.assign(d.cfg, (doc && doc.cfg) || {});
       d.clock.sync = TS();
+      retDone = ''; lastKick = null;
       setDoc(d);
     };
     if (this.dataset.overwrite) twice(this, create); else create();
@@ -477,10 +486,12 @@
 
   // ---------- Настройки ----------
   TEAMS.forEach(function (tm) {
-    var s = $('#in-' + tm + '-l');
+    [$('#in-' + tm + '-l'), $('#ng-' + tm + '-l')].forEach(fillLogos);
+  });
+  function fillLogos(s) {
     s.add(new Option('— нет —', ''));
     ((window.BANDY_LOGOS && window.BANDY_LOGOS.teams) || []).forEach(function (l) { s.add(new Option(l.name, l.id)); });
-  });
+  }
   function saveTeams() {
     var d = {};
     TEAMS.forEach(function (tm) {
@@ -507,6 +518,7 @@
     var d = B.defaults({ homeName: doc.home.name, awayName: doc.away.name, homeColor: doc.home.color, awayColor: doc.away.color });
     d.home.short = doc.home.short || d.home.short;
     d.away.short = doc.away.short || d.away.short;
+    ['home', 'away'].forEach(function (t) { d[t].city = doc[t].city || ''; d[t].logo = doc[t].logo || ''; });
     d.cfg = Object.assign(d.cfg, doc.cfg);          // оформление и регламент оставляем
     d.title_custom = doc.title_custom || d.title_custom;
     d.clock.sync = TS();
@@ -576,6 +588,14 @@
         return upd({ title_custom: { h: $('#tc-h').value.trim(), s: $('#tc-s').value.trim() }, 'show.title': 'custom' });
       case 'teams': return saveTeams();
       case 'reset': return twice(b, resetMatch);
+      case 'newmatch': return twice(b, function () {
+        ngOpen = true; showNew(null, false);
+        TEAMS.forEach(function (t) {
+          var tm = doc[t], n = t === 'home' ? '#ng-home' : '#ng-away';
+          $(n).value = tm.name || ''; $(n + '-c').value = tm.color || '#888888';
+          $('#ng-' + t + '-city').value = tm.city || ''; $('#ng-' + t + '-l').value = tm.logo || '';
+        });
+      });
       case 'copy': return copyLink();
     }
   });

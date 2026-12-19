@@ -194,7 +194,7 @@
     }
   }
   // Текст заставки с подгонкой: названия — до 540 px (плашка растёт до предела колонки), города — до 600 px (с полями плашки)
-  var FIT = { spHn: [540, 34], spAn: [540, 34], spHc: [600], spAc: [600] };
+  var FIT = { spHn: [540, 34], spAn: [540, 34], spHc: [600], spAc: [600], spTour: [820], spStage: [820] };
   function setFit(id, v) {
     var el = $(id);
     if (el._w === v) return;
@@ -229,7 +229,7 @@
     setText($('spWhen'), str(cfg.when));
     setText($('spPlaceT'), str(cfg.place));
     $('spPlace').hidden = !str(cfg.place);
-    setHTML($('spTour'), [str(cfg.tournament), str(cfg.stage)].filter(Boolean).map(esc).join('<i>|</i>'));
+    setFit('spTour', str(cfg.tournament)); setFit('spStage', str(cfg.stage));
     $('spPart').hidden = (doc.show || {}).partners === false;
     // матч начался: не 1-й тайм, часы идут/шли или уже есть голы
     var started = doc.period !== 'h1' || !!c.running || (c.base || 0) > 0 || score(h) + score(a) > 0;
@@ -360,11 +360,13 @@
   // &theme=<тема>, &hn= / &an= — свои названия (проверка длинных)
   function demo() {
     var q = function (k) { var m = location.search.match(new RegExp('[?&]' + k + '=([^&]*)')); return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : ''; };
+    var nl = q('nologo');
     var d = B.defaults({ homeName: q('hn') || 'Восток', homeColor: '#e11d2e', awayName: q('an') || 'Кузбасс-2', awayColor: '#ff8a1d' });
     d.home.city = 'Арсеньев'; d.home.logo = 'vostok';
     d.away.city = 'Кемерово'; d.away.logo = 'kuzbass';
+    if (nl) { d.home.logo = ''; d.away.logo = ''; }
     d.cfg.when = '20 декабря 13:00'; d.cfg.place = 'г. Арсеньев, стадион "Восток"';
-    d.cfg.tournament = 'Высшая лига 2026/2027'; d.cfg.stage = '7 тур';
+    d.cfg.tournament = 'Чемпионат России • Высшая лига 2026-2027'; d.cfg.stage = '1 этап | Группа А';
     if (q('theme')) d.cfg.theme = q('theme');
     var p = q('p');
     if (p && B.PERIODS.some(function (x) { return x.id === p; })) { d.period = p; d.home.score = 2; d.away.score = 1; }
