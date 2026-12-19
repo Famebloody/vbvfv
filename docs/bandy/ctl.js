@@ -151,7 +151,9 @@
       });
       TEAMS.forEach(function (tm) {
         d[tm].city = $('#ng-' + tm + '-city').value.trim().slice(0, 40);
-        d[tm].logo = $('#ng-' + tm + '-l').value;
+        var ls = $('#ng-' + tm + '-l');
+        d[tm].logo = ls.value;
+        if (ls.dataset.short && ls.dataset.shortFor === $('#ng-' + tm).value.trim()) d[tm].short = ls.dataset.short;
       });
       d.cfg = Object.assign(d.cfg, (doc && doc.cfg) || {});
       d.clock.sync = TS();
@@ -162,8 +164,9 @@
   };
 
   // ---------- Подтверждение повторным нажатием (вместо confirm) ----------
+  function vib() { if (navigator.vibrate) navigator.vibrate(30); }
   function twice(btn, fn) {
-    if (btn.dataset.armed) { clearTimeout(btn._armT); disarm(btn); return fn(); }
+    if (btn.dataset.armed) { vib(); clearTimeout(btn._armT); disarm(btn); return fn(); }
     btn.dataset.armed = '1';
     btn.dataset.txt = btn.textContent;
     btn.textContent = 'Нажмите ещё раз…';
@@ -267,10 +270,12 @@
         .then(function (ok) { if (!ok) stopSent = false; }); // не записалось — автостоп повторится
     }
 
+    var nPens = 0;
     // удаления: список перестраиваем только при смене состава, иначе меняем текст
     TEAMS.forEach(function (tm) {
       var card = $('.pen-card[data-team="' + tm + '"]'), list = $('.pen-list', card);
       var pens = B.activePens(doc[tm], doc, t);
+      nPens += pens.length;
       var key = pens.map(function (p) { return p.id; }).join();
       if (key !== penKeys[tm]) {
         penKeys[tm] = key;
@@ -297,6 +302,8 @@
         rb.textContent = (hot ? '⚠ Гол соперника — вернуть №' : 'Вернуть №') + cand.no + ' (осталось ' + B.fmtLeft(cand.left) + ')';
       }
     });
+    var bd = $('#pens-bdg');
+    bd.hidden = !nPens; bd.textContent = nPens;
   }
   setInterval(tick, 250);
 
@@ -306,6 +313,7 @@
   // ---------- Часы ----------
   function startPause() {
     if (!doc) return;
+    vib();
     var c = doc.clock, P = B.periodMs(doc), t = now();
     if (c.running) {
       var el = B.elapsed(c, t);
@@ -411,6 +419,7 @@
   // ---------- Голы ----------
   function goal(tm) {
     if (!doc) return;
+    vib();
     // increment — каждое нажатие засчитывается, даже если снапшот ещё не пришёл
     upd({ [tm + '.score']: FV.increment(1), 'goal.team': tm, 'goal.n': FV.increment(1),
       'goal.at': B.matchMs(doc, now()), 'goal.ts': TS() });
@@ -485,35 +494,84 @@
   $('#sw-partners').addEventListener('change', function () { if (doc) upd({ 'show.partners': this.checked }); });
 
   // ---------- Настройки ----------
+  var TEAM_LIST = (window.BANDY_LOGOS && window.BANDY_LOGOS.teams) || [];
+  var mq = window.matchMedia('(min-width: 900px)');
   TEAMS.forEach(function (tm) {
-    [$('#in-' + tm + '-l'), $('#ng-' + tm + '-l')].forEach(fillLogos);
+    ['in-', 'ng-'].forEach(function (p) { fillLogos($('#' + p + tm + '-l'), pickTeam.bind(null, p + tm)); });
   });
-  // Выбор логотипа с картинками: <details> + radio; .value работает как у <select>
-  function fillLogos(d) {
-    var items = [{ id: '', name: '— нет —' }].concat((window.BANDY_LOGOS && window.BANDY_LOGOS.teams) || []);
+  mq.addEventListener('change', function () { $$('.lsel').forEach(manualSync); });
+  // ручные поля: на десктопе всегда видны, на телефоне — под «Изменить вручную» (открыты, если команда не выбрана)
+  function manualSync(d) { var m = d.parentNode.querySelector('.manual'); if (m) m.open = mq.matches || d.value === ''; }
+  function setF(el, v) { el.value = v; if (el.dataset.sync) el.dataset.dirty = '1'; }
+  // Основной цвет логотипа: самый частый насыщенный цвет (4 бита на канал), без прозрачного/белого/чёрного/серого
+  function logoColor(src, cb) {
+    var im = new Image();
+    im.onload = function () {
+      try {
+        var c = document.createElement('canvas'); c.width = c.height = 64;
+        var x = c.getContext('2d'); x.drawImage(im, 0, 0, 64, 64);
+        var px = x.getImageData(0, 0, 64, 64).data, cnt = {}, best = -1, bn = 0;
+        for (var i = 0; i < px.length; i += 4) {
+          var r = px[i], g = px[i + 1], b = px[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+          if (px[i + 3] < 128 || mn > 225 || mx < 40 || mx - mn < 40) continue;
+          var k = (r >> 4) << 8 | (g >> 4) << 4 | (b >> 4);
+          cnt[k] = (cnt[k] || 0) + 1;
+          if (cnt[k] > bn) { bn = cnt[k]; best = k; }
+        }
+        if (best < 0) return cb(null);
+        var h = function (v) { v = (v & 15) * 16 + 8; return (v < 16 ? '0' : '') + v.toString(16); };
+        cb('#' + h(best >> 8) + h(best >> 4) + h(best));
+      } catch (e) { cb(null); }
+    };
+    im.onerror = function () { cb(null); };
+    im.src = src;
+  }
+  // выбор команды справочника заполняет поля (оставляя их редактируемыми)
+  function pickTeam(p, d, id) {
+    var t = TEAM_LIST.filter(function (x) { return x.id === id; })[0];
+    if (!t) return;
+    var nm = $('#' + p), s = $('#' + p + '-s'), c = $('#' + p + '-c'), sh = t.short || shortOf(t.name);
+    setF(nm, t.name); nm.dataset.prev = t.name;
+    setF($('#' + p + '-city'), t.city || '');
+    if (s) setF(s, sh); else { d.dataset.short = sh; d.dataset.shortFor = t.name; }
+    if (t.color) setF(c, t.color);
+    else logoColor(t.src, function (col) { if (col && d.value === id) setF(c, col); });
+  }
+  // Выбор команды с логотипами: <details> + radio; .value (id логотипа) работает как у <select>
+  function fillLogos(d, onPick) {
+    var items = [{ id: '', name: '— вручную —' }].concat(TEAM_LIST);
     var sum = d.querySelector('summary'), box = document.createElement('div'), cur = '';
-    box.className = 'lsel-list'; box.setAttribute('role', 'radiogroup'); box.setAttribute('aria-label', 'Логотип');
+    box.className = 'lsel-list'; box.setAttribute('role', 'radiogroup'); box.setAttribute('aria-label', 'Команда');
     d.appendChild(box);
     function pic(l) { var i = document.createElement('img'); i.alt = ''; if (l.src) i.src = l.src; else i.style.visibility = 'hidden'; return i; }
+    function cityEl(l) { var m = document.createElement('small'); m.textContent = l.city || ''; return m; }
     function row(l) {
       var lb = document.createElement('label'), r = document.createElement('input'), t = document.createElement('span');
       lb.className = 'lsel-r'; r.type = 'radio'; r.name = d.id; r.value = l.id; t.textContent = l.name;
+      t.appendChild(cityEl(l));
       lb.appendChild(r); lb.appendChild(pic(l)); lb.appendChild(t); box.appendChild(lb);
     }
     items.forEach(row);
     function show(id) {
       var l = items.filter(function (x) { return x.id === id; })[0];
       if (!l) { l = { id: id, name: id + ' (файл не найден)' }; items.push(l); row(l); }
+      var ch = id !== cur;
       cur = id;
       $$('input', box).forEach(function (r) { r.checked = r.value === id; });
       sum.textContent = '';
       var s = document.createElement('small'), b = document.createElement('b');
-      s.textContent = 'Логотип'; b.textContent = l.name;
+      s.textContent = 'Команда'; b.textContent = l.name;
       sum.appendChild(s); sum.appendChild(pic(l)); sum.appendChild(b);
+      if (l.city) sum.appendChild(cityEl(l));
+      if (ch) manualSync(d);
     }
     Object.defineProperty(d, 'value', { get: function () { return cur; }, set: function (v) { show(v == null ? '' : String(v)); } });
-    box.addEventListener('change', function (e) { show(e.target.value); d.dataset.dirty = '1'; d.open = false; sum.focus(); });
+    box.addEventListener('change', function (e) {
+      show(e.target.value); d.dataset.dirty = '1'; d.open = false; sum.focus();
+      if (onPick) onPick(d, e.target.value);
+    });
     show('');
+    manualSync(d);
   }
   function saveTeams() {
     var d = {};

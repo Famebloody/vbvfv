@@ -9,13 +9,12 @@ function getParameterByName(name, url) {
 }
 
 var config = {
-  apiKey: "AIzaSyD4rlX0sNaezoSpksuH3kk3SQ-QenicK24",
-  authDomain: "volleyball-7a4da.firebaseapp.com",
-  databaseURL: "https://volleyball-7a4da.firebaseio.com",
-  projectId: "volleyball-7a4da",
-  storageBucket: "volleyball-7a4da.appspot.com",
-  messagingSenderId: "418301534847",
-  appId: "1:418301534847:web:1a7a8d7c622374e3d2154a"
+  apiKey: "AIzaSyBOPlcqqMo2Sbnofd-7bNexMZkqWVbpy2w",
+  authDomain: "vbvfv-score.firebaseapp.com",
+  projectId: "vbvfv-score",
+  storageBucket: "vbvfv-score.firebasestorage.app",
+  messagingSenderId: "289900997295",
+  appId: "1:289900997295:web:c72e532fb0ff3f506a025a"
 };
 
 

@@ -121,12 +121,31 @@ body[data-tab=match] #tab-match, body[data-tab=pens] #tab-pens, body[data-tab=sh
 @keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(241,196,15,.25); } }
 
 /* ===== Настройки ===== */
-.team-edit { display: flex; gap: 6px; margin-bottom: 8px; }
+.team-edit { margin-bottom: 10px; }
+.team-edit .mf { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .team-edit .short { width: 76px; flex: none; text-transform: uppercase; text-align: center; font-weight: 700; }
 .team-edit .city { flex: 1 1 100%; }
-.team-edit .logo-sel { flex: 1 1 100%; min-width: 0; }
-.team-edit { flex-wrap: wrap; }
-.team-edit > input:first-child { flex: 1 1 140px; width: auto; }
+.team-edit .mf > input:first-child { flex: 1 1 140px; width: auto; }
+.manual > summary { cursor: pointer; list-style: none; color: var(--muted); font-size: 14px; padding: 8px 2px; min-height: 36px; }
+.manual > summary::-webkit-details-marker, .tset > summary::-webkit-details-marker { display: none; }
+.manual > summary::after, .tset > summary::after { content: " ▸"; }
+.manual[open] > summary::after, .tset[open] > summary::after { content: " ▾"; }
+.tset { margin-top: 8px; }
+.tset > summary { cursor: pointer; list-style: none; color: var(--muted); font-size: 14px; padding: 8px 2px; min-height: 36px; }
+.tabs button { position: relative; }
+.bdg { position: absolute; top: 3px; right: 6px; min-width: 18px; padding: 0 5px; border-radius: 9px; background: #f1c40f; color: var(--card); font: 700 12px/18px system-ui, sans-serif; }
+.tabs button.on .bdg { background: #fff; }
+.mcol, .col { display: contents; }
+#tab-match { flex-direction: column; }
+body[data-tab=match] #tab-match { display: flex; }
+.c-score { order: 1; } .c-so { order: 2; } .c-time { order: 3; } .c-screen { order: 4; } .c-period { order: 5; }
+.sw2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px; }
+.sw2 .switch { min-height: 48px; font-size: 15px; gap: 6px; border-bottom: 0; }
+.sw2 .switch small { display: none; }
+.titles { margin-bottom: 4px; }
+.c-screen .switch i { width: 50px; height: 30px; }
+.c-screen .switch i::after { width: 24px; height: 24px; }
+.c-screen .switch input:checked + i::after { transform: translateX(20px); }
 .seg { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
 .seg button { flex: 1 1 0; padding: 8px 6px; font-size: 15px; white-space: nowrap; }
 .seg button.on { background: #fff; color: var(--card); border-color: #fff; font-weight: 700; }
@@ -184,8 +203,21 @@ kbd { background: var(--card2); border: 1px solid var(--line); border-radius: 4p
   .tabs [data-tab=pens] { display: none; }
   .tabs button { background: var(--card); border: 1px solid #1b3b7f; }
   body[data-tab=match] main, body[data-tab=pens] main { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
-  body[data-tab=match] #tab-pens, body[data-tab=pens] #tab-match { display: block; }
+  .c-screen { order: 6; }
+  .manual > summary { display: none; }
+  .manual .mf { margin-top: 8px; }
+  body[data-tab=show] #tab-show.cols, body[data-tab=cfg] #tab-cfg.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+  .cols > .col { display: block; }
+  body[data-tab=match] #tab-pens { display: block; }
+  body[data-tab=pens] #tab-match { display: flex; }
   .toast { bottom: 24px; }
+}
+
+@media (min-width: 1280px) {
+  main { max-width: 1500px; }
+  body[data-tab=match] main, body[data-tab=pens] main { grid-template-columns: 1fr 1fr 1fr; }
+  body[data-tab=match] #tab-match, body[data-tab=pens] #tab-match { display: contents; }
+  .mcol { display: flex; flex-direction: column; }
 }
 
 /* выбор логотипа с картинками */
@@ -212,3 +244,5 @@ kbd { background: var(--card2); border: 1px solid var(--line); border-radius: 4p
 .lsel-r:hover, .lsel-r:has(input:checked) { background: rgba(255,255,255,.08); }
 .lsel-r input { accent-color: var(--red); width: 20px; height: 20px; min-height: 0; padding: 0; margin: 0; flex: none; }
 .lsel-r span { flex: 1; min-width: 0; }
+.lsel-r small, .lsel summary small:last-child { display: block; opacity: .6; font-size: 12px; }
+.lsel summary small:last-child { margin: 0; }

@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /volleyball/{game} {
+      allow get: if game.size() <= 64;
+      allow create, update: if game.size() <= 64
+        && request.resource.data.keys().size() < 40;
+      allow delete: if game.matches('zz-.*');
+    }
+  }
+}

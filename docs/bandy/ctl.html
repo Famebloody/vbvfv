@@ -21,16 +21,26 @@
       <p class="muted">ID игры: <b class="gid"></b></p>
       <p id="ng-warn" class="warn" hidden></p>
       <div class="team-edit">
-        <input id="ng-home" placeholder="Хозяева" autocomplete="off">
-        <input id="ng-home-c" type="color" value="#c8102e" aria-label="Цвет хозяев">
-        <input id="ng-home-city" class="city" maxlength="40" placeholder="Город" autocomplete="off" aria-label="Город хозяев">
-        <details id="ng-home-l" class="lsel city"><summary></summary></details>
+        <details id="ng-home-l" class="lsel"><summary></summary></details>
+        <details class="manual" open>
+          <summary>Изменить вручную</summary>
+          <div class="mf">
+            <input id="ng-home" placeholder="Хозяева" autocomplete="off">
+            <input id="ng-home-c" type="color" value="#c8102e" aria-label="Цвет хозяев">
+            <input id="ng-home-city" class="city" maxlength="40" placeholder="Город" autocomplete="off" aria-label="Город хозяев">
+          </div>
+        </details>
       </div>
       <div class="team-edit">
-        <input id="ng-away" placeholder="Гости" autocomplete="off">
-        <input id="ng-away-c" type="color" value="#1d4ed8" aria-label="Цвет гостей">
-        <input id="ng-away-city" class="city" maxlength="40" placeholder="Город" autocomplete="off" aria-label="Город гостей">
-        <details id="ng-away-l" class="lsel city"><summary></summary></details>
+        <details id="ng-away-l" class="lsel"><summary></summary></details>
+        <details class="manual" open>
+          <summary>Изменить вручную</summary>
+          <div class="mf">
+            <input id="ng-away" placeholder="Гости" autocomplete="off">
+            <input id="ng-away-c" type="color" value="#1d4ed8" aria-label="Цвет гостей">
+            <input id="ng-away-city" class="city" maxlength="40" placeholder="Город" autocomplete="off" aria-label="Город гостей">
+          </div>
+        </details>
       </div>
       <button id="ng-create" class="btn primary wide">Создать матч</button>
     </div>
@@ -54,15 +64,16 @@
 
     <nav class="tabs">
       <button data-tab="match" class="on">Матч</button>
-      <button data-tab="pens">Удаления</button>
-      <button data-tab="show">Плашки</button>
+      <button data-tab="pens">Удаления<span class="bdg" id="pens-bdg" hidden></span></button>
+      <button data-tab="show">Подготовка</button>
       <button data-tab="cfg">Настройки</button>
     </nav>
 
     <main>
       <!-- ===== МАТЧ ===== -->
       <section class="tab" id="tab-match">
-        <div class="card">
+        <div class="mcol">
+        <div class="card c-score">
           <h2>Счёт</h2>
           <div class="goals">
             <div class="gcol" data-team="home">
@@ -82,7 +93,7 @@
         </div>
 
         <!-- Серия 12-метровых: видна только в периоде 'so' -->
-        <div class="card" id="so-card" hidden>
+        <div class="card c-so" id="so-card" hidden>
           <h2>Серия 12-метровых <span class="so-total" id="so-total">0 : 0</span></h2>
           <div class="so-row" data-team="home">
             <div class="so-head"><i class="clr" data-color="home"></i><b data-short="home">ХОЗ</b><span class="dots"></span></div>
@@ -101,7 +112,9 @@
           <button class="btn ghost wide" data-act="so-undo">↶ Отменить последний удар</button>
         </div>
 
-        <div class="card">
+        </div>
+        <div class="mcol">
+        <div class="card c-time">
           <h2>Время</h2>
           <div class="clock-big"><b id="cl-main">00:00</b><small id="cl-extra"></small><span id="cl-state" class="muted"></span></div>
           <div class="row4">
@@ -110,14 +123,31 @@
             <button class="btn" data-act="adj" data-d="1000">+1 с</button>
             <button class="btn" data-act="adj" data-d="60000">+1 мин</button>
           </div>
-          <form class="row-set" id="set-time">
-            <input id="time-in" inputmode="numeric" placeholder="мм:сс" autocomplete="off" aria-label="Время мм:сс">
-            <button class="btn">Установить</button>
-          </form>
+          <details class="tset">
+            <summary>Установить время</summary>
+            <form class="row-set" id="set-time">
+              <input id="time-in" inputmode="numeric" placeholder="мм:сс" autocomplete="off" aria-label="Время мм:сс">
+              <button class="btn">Установить</button>
+            </form>
+          </details>
           <button class="btn primary wide" id="btn-added" data-act="added" hidden>⏱ Добавленное время</button>
         </div>
 
-        <div class="card">
+        <div class="card c-screen">
+          <h2>На экране</h2>
+          <div class="sw2">
+            <label class="switch"><span>Табло</span><input type="checkbox" role="switch" id="sw-bug"><i aria-hidden="true"></i></label>
+            <label class="switch"><span>Заглушка <small>на весь экран</small></span><input type="checkbox" role="switch" id="sw-splash"><i aria-hidden="true"></i></label>
+          </div>
+          <div class="row2 titles">
+            <button class="btn toggle" data-act="title" data-v="intro">Заставка</button>
+            <button class="btn toggle" data-act="title" data-v="break">Перерыв</button>
+            <button class="btn toggle" data-act="title" data-v="final">Итог</button>
+            <button class="btn toggle" data-act="title" data-v="custom">Свой текст</button>
+          </div>
+          <p class="muted small" id="splash-note">Когда заглушка включена, табло и Title на экране скрыты. Повторное нажатие активного Title скрывает его.</p>
+        </div>
+        <div class="card c-period">
           <h2>Период</h2>
           <div class="period">
             <button class="btn" data-act="prev" id="p-prev">◀</button>
@@ -126,6 +156,7 @@
           </div>
           <!-- прямые переходы: набор кнопок зависит от периода (ctl.js) -->
           <div class="jumps" id="p-jumps"></div>
+        </div>
         </div>
       </section>
 
@@ -157,28 +188,21 @@
       </section>
 
       <!-- ===== ПЛАШКИ ===== -->
-      <section class="tab" id="tab-show">
+      <section class="tab cols" id="tab-show">
+        <div class="col">
         <div class="card">
-          <h2>На экране</h2>
-          <label class="switch"><span>Табло</span><input type="checkbox" role="switch" id="sw-bug"><i aria-hidden="true"></i></label>
-          <label class="switch"><span>Заглушка <small>на весь экран</small></span><input type="checkbox" role="switch" id="sw-splash"><i aria-hidden="true"></i></label>
-          <label class="switch"><span>Логотипы партнёров</span><input type="checkbox" role="switch" id="sw-partners"><i aria-hidden="true"></i></label>
-          <div class="seg" data-cfg="partners_pos" data-def="center"><button data-v="left">Слева</button><button data-v="center">По центру</button></div>
-          <p class="muted small" id="splash-note">Когда заглушка включена, табло и Title на экране скрыты.</p>
-        </div>
-        <div class="card">
-          <h2>Title</h2>
-          <div class="row2">
-            <button class="btn toggle" data-act="title" data-v="intro">Заставка</button>
-            <button class="btn toggle" data-act="title" data-v="break">Перерыв</button>
-            <button class="btn toggle" data-act="title" data-v="final">Итог</button>
-            <button class="btn toggle" data-act="title" data-v="custom">Свой текст</button>
-          </div>
-          <p class="muted small">Повторное нажатие активной кнопки скрывает Title.</p>
+          <h2>Свой Title</h2>
           <label class="field">Заголовок<input id="tc-h" data-sync="title_custom.h" autocomplete="off"></label>
           <label class="field">Подзаголовок<input id="tc-s" data-sync="title_custom.s" autocomplete="off"></label>
           <button class="btn wide" data-act="custom">Применить и показать</button>
         </div>
+        <div class="card">
+          <h2>Логотипы партнёров</h2>
+          <label class="switch"><span>Показывать</span><input type="checkbox" role="switch" id="sw-partners"><i aria-hidden="true"></i></label>
+          <div class="seg" data-cfg="partners_pos" data-def="center"><button data-v="left">Слева</button><button data-v="center">По центру</button></div>
+        </div>
+        </div>
+        <div class="col">
         <div class="card">
           <h2>Турнир и матч</h2>
           <form id="tour-form">
@@ -190,29 +214,43 @@
             <button class="btn wide">Сохранить</button>
           </form>
         </div>
+        </div>
       </section>
 
       <!-- ===== НАСТРОЙКИ ===== -->
-      <section class="tab" id="tab-cfg">
+      <section class="tab cols" id="tab-cfg">
+        <div class="col">
         <div class="card">
           <h2>Команды</h2>
           <div class="team-edit">
-            <input id="in-home" data-sync="home.name" placeholder="Хозяева" autocomplete="off">
-            <input id="in-home-s" data-sync="home.short" class="short" maxlength="4" placeholder="ХОЗ" autocomplete="off" aria-label="Коротко">
-            <input id="in-home-c" data-sync="home.color" type="color" aria-label="Цвет хозяев">
-            <input id="in-home-city" class="city" data-sync="home.city" maxlength="40" placeholder="Город" autocomplete="off" aria-label="Город хозяев">
-            <details id="in-home-l" class="lsel logo-sel" data-sync="home.logo"><summary></summary></details>
+            <details id="in-home-l" class="lsel" data-sync="home.logo"><summary></summary></details>
+            <details class="manual" open>
+              <summary>Изменить вручную</summary>
+              <div class="mf">
+                <input id="in-home" data-sync="home.name" placeholder="Хозяева" autocomplete="off">
+                <input id="in-home-s" data-sync="home.short" class="short" maxlength="4" placeholder="ХОЗ" autocomplete="off" aria-label="Коротко">
+                <input id="in-home-c" data-sync="home.color" type="color" aria-label="Цвет хозяев">
+                <input id="in-home-city" class="city" data-sync="home.city" maxlength="40" placeholder="Город" autocomplete="off" aria-label="Город хозяев">
+              </div>
+            </details>
           </div>
           <div class="team-edit">
-            <input id="in-away" data-sync="away.name" placeholder="Гости" autocomplete="off">
-            <input id="in-away-s" data-sync="away.short" class="short" maxlength="4" placeholder="ГОС" autocomplete="off" aria-label="Коротко">
-            <input id="in-away-c" data-sync="away.color" type="color" aria-label="Цвет гостей">
-            <input id="in-away-city" class="city" data-sync="away.city" maxlength="40" placeholder="Город" autocomplete="off" aria-label="Город гостей">
-            <details id="in-away-l" class="lsel logo-sel" data-sync="away.logo"><summary></summary></details>
+            <details id="in-away-l" class="lsel" data-sync="away.logo"><summary></summary></details>
+            <details class="manual" open>
+              <summary>Изменить вручную</summary>
+              <div class="mf">
+                <input id="in-away" data-sync="away.name" placeholder="Гости" autocomplete="off">
+                <input id="in-away-s" data-sync="away.short" class="short" maxlength="4" placeholder="ГОС" autocomplete="off" aria-label="Коротко">
+                <input id="in-away-c" data-sync="away.color" type="color" aria-label="Цвет гостей">
+                <input id="in-away-city" class="city" data-sync="away.city" maxlength="40" placeholder="Город" autocomplete="off" aria-label="Город гостей">
+              </div>
+            </details>
           </div>
           <p class="muted small">Короткое имя (3–4 буквы) — для табло; пустое = первые 3 буквы названия.</p>
           <button class="btn primary wide" data-act="teams">Сохранить</button>
         </div>
+        </div>
+        <div class="col">
         <div class="card">
           <h2>Оформление</h2>
           <div class="seg" data-cfg="theme">
@@ -251,6 +289,7 @@
           <p class="muted small">Счёт, время, период, удаления и серия обнуляются. Команды и оформление сохраняются.</p>
           <button class="btn danger wide" data-act="reset">Сбросить матч</button>
           <button class="btn wide" data-act="newmatch">Новый матч</button>
+        </div>
         </div>
       </section>
     </main>
