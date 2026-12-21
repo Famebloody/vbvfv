@@ -85,7 +85,7 @@
   function openForm(id, t) {
     editId = id; t = t || {};
     $('f-title').textContent = id ? 'Изменить команду' : 'Добавить команду';
-    $('f-name').value = t.name || ''; $('f-city').value = t.city || '';
+    $('f-name').value = t.name || ''; $('f-city').value = t.city || ''; $('f-arena').value = t.arena || '';
     $('f-short').value = t.short || ''; $('f-short').dataset.dirty = t.short ? '1' : '';
     $('f-color').value = /^#[0-9a-f]{6}$/i.test(t.color || '') ? t.color : '#c8102e';
     $('f-file').value = ''; setLogo(t.logo); $('f-warn').hidden = true;
@@ -106,7 +106,7 @@
       dot.style.background = /^#[0-9a-f]{3,8}$/i.test(t.color || '') ? t.color : '#888'; li.appendChild(dot);
       var d = document.createElement('div'); d.className = 't';
       var b = document.createElement('b'); b.textContent = (t.name || '') + (t.short ? ' · ' + t.short : '');
-      var s = document.createElement('small'); s.textContent = t.city || '';
+      var s = document.createElement('small'); s.textContent = [t.city, t.arena].filter(Boolean).join(' · ');
       d.appendChild(b); d.appendChild(s); li.appendChild(d);
       if (user) {
         var e = document.createElement('button'); e.className = 'btn'; e.textContent = 'Изменить';
@@ -174,7 +174,7 @@
   $('f').onsubmit = function (ev) {
     ev.preventDefault();
     var name = $('f-name').value.trim(); if (!name) return;
-    var data = { name: name, city: $('f-city').value.trim(), short: ($('f-short').value.trim() || shortOf(name)).toUpperCase(), color: $('f-color').value, logo: logo };
+    var data = { name: name, city: $('f-city').value.trim(), arena: $('f-arena').value.trim(), short: ($('f-short').value.trim() || shortOf(name)).toUpperCase(), color: $('f-color').value, logo: logo };
     var p = editId ? teams.doc(editId).set(data) : teams.add(data);
     p.then(closeForm).catch(fail);
   };

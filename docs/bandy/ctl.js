@@ -126,6 +126,58 @@
   }
   subscribe();
 
+  // ---------- Турнир: сезон, история, дата ----------
+  var MON = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+  var FRIENDLY = 'Товарищеский матч';
+  function withSeason(t) {
+    if (!t || t === FRIENDLY || /\d{4}\s*[\/-]\s*\d{4}/.test(t)) return t;
+    var n = new Date(), y = n.getFullYear();
+    return t + ' ' + (n.getMonth() >= 6 ? y + '/' + (y + 1) : (y - 1) + '/' + y);
+  }
+  function fmtWhen(v) {
+    var m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d:\d\d)/.exec(v || '');
+    return m ? +m[3] + ' ' + MON[+m[2] - 1] + ', ' + m[4] : '';
+  }
+  function loadHist() { try { return JSON.parse(localStorage.getItem('bandy_last')) || {}; } catch (e) { return {}; } }
+  function hist(cfg) {
+    var h = loadHist();
+    [['tour', cfg.tournament], ['stage', cfg.stage], ['place', cfg.place]].forEach(function (p) {
+      if (!p[1]) return;
+      h[p[0]] = [p[1]].concat((h[p[0]] || []).filter(function (x) { return x !== p[1]; })).slice(0, 10);
+    });
+    try { localStorage.setItem('bandy_last', JSON.stringify(h)); } catch (e) { /* нет storage */ }
+    fillHist();
+  }
+  function fillHist() {
+    var h = loadHist();
+    ['tour', 'stage', 'place'].forEach(function (k) {
+      var dl = $('#dl-' + k); dl.textContent = '';
+      (h[k] || []).forEach(function (v) { var o = document.createElement('option'); o.value = v; dl.appendChild(o); });
+    });
+  }
+  function ngInit() {
+    fillHist();
+    var h = loadHist(), t = $('#ng-tour');
+    if (!t.dataset.init) {
+      t.dataset.init = '1';
+      t.value = withSeason((h.tour && h.tour[0]) || 'Высшая лига');
+      var n = new Date(); n.setSeconds(0, 0);
+      n = new Date(Math.ceil(n.getTime() / 1800000) * 1800000);
+      var p = function (x) { return (x < 10 ? '0' : '') + x; };
+      $('#ng-when').value = n.getFullYear() + '-' + p(n.getMonth() + 1) + '-' + p(n.getDate()) + 'T' + p(n.getHours()) + ':' + p(n.getMinutes());
+    }
+  }
+  $('#ng-place').addEventListener('input', function () { delete this.dataset.auto; });
+  $('#ng-chips').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var s = $('#ng-stage');
+    s.value = b.dataset.num ? 'Матч №' : b.textContent; s.focus();
+    s.setSelectionRange(s.value.length, s.value.length);
+  });
+  $('[data-ng-tour]').addEventListener('click', function () {
+    var t = $('#ng-tour'); t.value = this.dataset.ngTour; t.classList.remove('err'); $('#ng-stage').value = '';
+  });
+
   // ---------- Экран «Новый матч» ----------
   // fromCache: ответа сервера ещё нет — «документа нет» может быть ложным, создавать нельзя
   var ngOpen = false;
@@ -133,6 +185,7 @@
     $('#app').hidden = true;
     $('#newgame').hidden = false;
     $('.gid').textContent = game_id;
+    ngInit();
     var w = $('#ng-warn');
     w.hidden = !existing;
     if (existing) w.textContent = 'С этим ID уже есть документ другого вида спорта' +
@@ -143,6 +196,12 @@
     setText(btn, fromCache ? 'Подключение к базе…' : existing ? 'Перезаписать и создать матч' : 'Создать матч');
   }
   $('#ng-create').onclick = function () {
+    var tour = withSeason($('#ng-tour').value.trim());
+    if (!tour) {
+      var ti = $('#ng-tour'); ti.classList.add('err'); ti.focus(); ti.scrollIntoView({ block: 'center' });
+      ti.addEventListener('input', function f() { ti.classList.remove('err'); ti.removeEventListener('input', f); });
+      return;
+    }
     var create = function () {
       ngOpen = false;
       var d = B.defaults({
@@ -156,8 +215,12 @@
         if (ls.dataset.short && ls.dataset.shortFor === $('#ng-' + tm).value.trim()) d[tm].short = ls.dataset.short;
       });
       d.cfg = Object.assign(d.cfg, (doc && doc.cfg) || {});
+      d.cfg.tournament = tour; d.cfg.stage = $('#ng-stage').value.trim();
+      d.cfg.when = fmtWhen($('#ng-when').value); d.cfg.place = $('#ng-place').value.trim();
+      hist(d.cfg);
       d.clock.sync = TS();
       retDone = ''; lastKick = null;
+      setTab('match');
       setDoc(d);
     };
     if (this.dataset.overwrite) twice(this, create); else create();
@@ -244,6 +307,10 @@
         if (nf) b.title = 'Сначала заполните на вкладке «Подготовка»'; else b.removeAttribute('title');
       }
     });
+    // нет турнира — напоминание
+    var nt = !(doc.cfg && doc.cfg.tournament);
+    $('.tabs [data-tab=show]').classList.toggle('dot', nt);
+    $$('[data-act="title"]').forEach(function (b) { if (b.dataset.v !== 'custom') b.classList.toggle('notour', nt); });
     // индикатор «в эфире»
     var sh = doc.show, T = { intro: 'Заставка', break: 'Перерыв', final: 'Итог', custom: 'Свой текст' };
     var air = sh.splash ? ['Заглушка'] : [sh.title ? T[sh.title] : (sh.bug && 'Табло')].filter(Boolean);
@@ -526,7 +593,7 @@
   try {
     firebase.firestore().collection('teams').get().then(function (qs) {
       var l = [];
-      qs.forEach(function (x) { var t = x.data(); l.push({ id: x.id, name: t.name || x.id, city: t.city || '', short: t.short || '', color: t.color || '', src: t.logo || '' }); });
+      qs.forEach(function (x) { var t = x.data(); l.push({ id: x.id, name: t.name || x.id, city: t.city || '', short: t.short || '', arena: t.arena || '', color: t.color || '', src: t.logo || '' }); });
       if (!l.length) return;
       l.sort(byName);
       TEAM_LIST = l;
@@ -570,6 +637,8 @@
     if (s) setF(s, sh); else { d.dataset.short = sh; d.dataset.shortFor = t.name; }
     if (t.color) setF(c, t.color);
     else logoColor(t.src, function (col) { if (col && d.value === id) setF(c, col); });
+    var pl = $('#ng-place');
+    if (p === 'ng-home' && t.arena && (!pl.value || pl.dataset.auto)) { pl.value = (t.city ? t.city + ', ' : '') + t.arena; pl.dataset.auto = '1'; }
   }
   // Выбор команды с логотипами: <details> + radio; .value (id логотипа) работает как у <select>
   function fillLogos(d, onPick) {
@@ -676,6 +745,7 @@
     $$('#tour-form input').forEach(function (i) { i.blur(); });
     upd({ 'cfg.tournament': $('#tour').value.trim(), 'cfg.stage': $('#stage').value.trim(),
       'cfg.when': $('#when').value.trim(), 'cfg.place': $('#place').value.trim(), 'cfg.splash_text': $('#splash-text').value.trim() }, 'Сохранено');
+    hist({ tournament: $('#tour').value.trim(), stage: $('#stage').value.trim(), place: $('#place').value.trim() });
   };
   $('#ot-form').onsubmit = function (e) {
     e.preventDefault(); clean('#ot'); $('#ot').blur();

@@ -258,3 +258,13 @@ kbd { background: var(--card2); border: 1px solid var(--line); border-radius: 4p
 .lsel-r span { flex: 1; min-width: 0; }
 .lsel-r small, .lsel summary small:last-child { display: block; opacity: .6; font-size: 12px; }
 .lsel summary small:last-child { margin: 0; }
+
+/* Новый матч: турнир */
+.ng-tour { margin-top: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.chip-b { padding: 6px 10px; font-size: 14px; border-radius: 16px; background: transparent; color: var(--text); border: 1px solid #1b3b7f; cursor: pointer; }
+.chip-b:active { filter: brightness(1.4); }
+.ng-tour input[type=datetime-local] { width: 100%; }
+/* напоминание «нет турнира» */
+.tabs button.dot::after { content: ""; position: absolute; top: 6px; right: 10px; width: 9px; height: 9px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 2px var(--card); }
+.btn.notour::after { content: "нет турнира"; display: block; font-size: 10px; font-weight: 400; color: var(--red); line-height: 1.1; }

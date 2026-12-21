@@ -42,6 +42,15 @@
           </div>
         </details>
       </div>
+      <div class="ng-tour">
+        <label class="field">Турнир *<input id="ng-tour" maxlength="80" list="dl-tour" placeholder="Высшая лига 2026/2027" autocomplete="off"></label>
+        <div class="chips"><button type="button" class="chip-b" data-ng-tour="Товарищеский матч">Товарищеский матч</button></div>
+        <label class="field">Стадия<input id="ng-stage" maxlength="60" list="dl-stage" placeholder="1/2 финала, 2-й матч" autocomplete="off"></label>
+        <div class="chips" id="ng-chips"><button type="button" class="chip-b">I этап</button><button type="button" class="chip-b">1/4 финала</button><button type="button" class="chip-b">1/2 финала</button><button type="button" class="chip-b">Финал</button><button type="button" class="chip-b">За 3-е место</button><button type="button" class="chip-b" data-num="1">Матч №…</button></div>
+        <label class="field">Дата и время<input id="ng-when" type="datetime-local" step="60"></label>
+        <label class="field">Место<input id="ng-place" maxlength="60" list="dl-place" placeholder="Москва, стадион «Труд»" autocomplete="off"></label>
+      </div>
+      <datalist id="dl-tour"></datalist><datalist id="dl-stage"></datalist><datalist id="dl-place"></datalist>
       <button id="ng-create" class="btn primary wide">Создать матч</button>
     </div>
   </section>
@@ -207,10 +216,10 @@
         <div class="card">
           <h2>Турнир и матч</h2>
           <form id="tour-form">
-            <label class="field">Турнир<input id="tour" data-sync="cfg.tournament" maxlength="80" placeholder="Чемпионат России · Суперлига" autocomplete="off"></label>
-            <label class="field">Стадия<input id="stage" data-sync="cfg.stage" maxlength="60" placeholder="1/2 финала, 2-й матч" autocomplete="off"></label>
+            <label class="field">Турнир<input id="tour" list="dl-tour" data-sync="cfg.tournament" maxlength="80" placeholder="Чемпионат России · Суперлига" autocomplete="off"></label>
+            <label class="field">Стадия<input id="stage" list="dl-stage" data-sync="cfg.stage" maxlength="60" placeholder="1/2 финала, 2-й матч" autocomplete="off"></label>
             <label class="field">Дата и время<input id="when" data-sync="cfg.when" maxlength="60" placeholder="20 декабря, 14:00" autocomplete="off"></label>
-            <label class="field">Место<input id="place" data-sync="cfg.place" maxlength="60" placeholder="Москва, стадион «Труд»" autocomplete="off"></label>
+            <label class="field">Место<input id="place" list="dl-place" data-sync="cfg.place" maxlength="60" placeholder="Москва, стадион «Труд»" autocomplete="off"></label>
             <label class="field">Свой текст заставки<input id="splash-text" data-sync="cfg.splash_text" maxlength="40" placeholder="авто: Скоро начало / Перерыв / …" autocomplete="off"></label>
             <button class="btn wide">Сохранить</button>
           </form>
