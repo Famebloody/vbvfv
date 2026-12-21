@@ -125,12 +125,16 @@
   function fillTitle(kind) {
     var h = doc.home || {}, a = doc.away || {}, cfg = doc.cfg || {};
     var tour = String(cfg.tournament || '').trim();
-    var clr = function (t) { return '<i class="c" style="background:' + color(t) + '"></i>'; };
+    var clr = function (t) {
+      var lg = goodLogo(t), m = '<i class="c" style="background:' + color(t) + '"' + (lg ? ' hidden' : '') + '></i>';
+      return lg ? '<img class="lg" alt="" src="' + esc(lg.src) + '">' + m : m;
+    };
     var nm = function (t) { return '<span>' + esc(t.name || shortName(t)) + '</span>'; };
-    var withScore = clr(h) + nm(h) + '<span class="s">' + score(h) + ' : ' + score(a) + '</span>' + nm(a) + clr(a);
+    var sd = function (c, x) { return '<span class="sd ' + c + '">' + x + '</span>'; };
+    var withScore = sd('hs', clr(h) + nm(h)) + '<span class="s">' + score(h) + ' : ' + score(a) + '</span>' + sd('as', nm(a) + clr(a));
     var top = '', bot = '';
     if (kind === 'intro') {
-      top = clr(h) + nm(h) + '<span class="vs">—</span>' + nm(a) + clr(a);
+      top = sd('hs', clr(h) + nm(h)) + '<span class="vs">—</span>' + sd('as', nm(a) + clr(a));
       bot = esc(tour);
     } else if (kind === 'break') {
       top = withScore;
@@ -144,8 +148,17 @@
       top = '<span>' + esc(c.h) + '</span>';
       bot = esc(c.s);
     }
-    setHTML($('tt'), top);
+    setHTML($('tt'), '<span class="badge tbg"><img src="logos/partners/fhmr.png" alt="ФХМР"></span>' + top);
     setHTML($('tb'), bot);
+    fitTitle();
+  }
+  // названия в Title: до ширины своей зоны (одинаковой для обеих команд), мельче 36 px — перенос
+  function fitTitle() {
+    var t = $('tt'); if (!t) return;
+    [].forEach.call(t.querySelectorAll('.sd'), function (sd) {
+      var o = sd.querySelector('.lg,.c'), s = sd.querySelector('span:not(.c)'), g = parseFloat(getComputedStyle(sd).columnGap) || 0;
+      if (s) fitWord(s, sd.clientWidth - (o ? o.offsetWidth + g : 0), 36);
+    });
   }
 
   // ---------- данные скорбага (меняются только со снапшотом) ----------
@@ -155,6 +168,10 @@
       var t = doc[k] || {}, p = k === 'home' ? 'h' : 'a';
       setText($(p + 'n'), shortName(t));
       $(p + 'c').style.background = color(t);
+      var lg = goodLogo(t), im = $(p + 'l');
+      if (lg) { if (im.getAttribute('src') !== lg.src) im.src = lg.src; } else im.removeAttribute('src');
+      im.hidden = !lg; $(p + 'c').hidden = !!lg;
+      im.onerror = function () { badLogo[im.getAttribute('src')] = 1; im.hidden = true; $(p + 'c').hidden = false; };
       $(p + 'p').style.setProperty('--tc', color(t));
       var s = String(score(t)), el = $(p + 's');
       if (el.textContent !== s) {
@@ -177,6 +194,15 @@
   function teamLogo(id) {
     return (LOGOS.teams || []).filter(function (x) { return id && x.id === id; })[0] || null;
   }
+  var badLogo = {};   // src, которые не загрузились
+  function goodLogo(t) { var lg = teamLogo(t.logo); return lg && !badLogo[lg.src] ? lg : null; }
+  // битый логотип в Title: убрать <img>, вернуть цветную метку
+  titleEl.addEventListener('error', function (e) {
+    var im = e.target; if (!im || im.className !== 'lg') return;
+    badLogo[im.getAttribute('src')] = 1; im.hidden = true;
+    var m = im.nextSibling && im.nextSibling.className === 'c' ? im.nextSibling : im.previousSibling;
+    if (m) m.hidden = false;
+  }, true);
   // Партнёры: ряд <img> из манифеста, строится один раз
   (LOGOS.partners || []).forEach(function (p) {
     var img = document.createElement('img');
@@ -202,6 +228,7 @@
     if (v) fitWord(el, FIT[id][0], FIT[id][1]);
   }
   function refit() {
+    fitTitle();
     var we = $('spWord'); if (we._w) fitWord(we, 1824);
     Object.keys(FIT).forEach(function (id) { var el = $(id); if (el._w) fitWord(el, FIT[id][0], FIT[id][1]); });
   }
@@ -378,9 +405,11 @@
   }
   // ?demo=1 — проверка вида без Firestore: пример из BANDY.defaults(); &p=<период> — после старта (счёт 2:1),
   // &theme=<тема>, &hn= / &an= — свои названия (проверка длинных)
+  var demoSplash = true;
   function demo() {
     var q = function (k) { var m = location.search.match(new RegExp('[?&]' + k + '=([^&]*)')); return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : ''; };
     var nl = q('nologo');
+    if (q('splash') === '0') demoSplash = false;
     var d = B.defaults({ homeName: q('hn') || 'Восток', homeColor: '#e11d2e', awayName: q('an') || 'Кузбасс-2', awayColor: '#ff8a1d' });
     d.home.city = 'Арсеньев'; d.home.logo = 'vostok';
     d.away.city = 'Кемерово'; d.away.logo = 'kuzbass';
@@ -392,7 +421,10 @@
     var p = q('p');
     if (p && B.PERIODS.some(function (x) { return x.id === p; })) { d.period = p; d.home.score = 2; d.away.score = 1; }
     if (p === 'so') { d.home.so = [1, 1, 0, 1]; d.away.so = [1, 0, 1, 0]; }
-    d.show.splash = true;
+    if (q('tm')) { d.clock.running = true; d.clock.base = (+q('tm')) * 1000; d.clock.at = Date.now(); } // &tm=<сек от начала тайма>, часы идут
+    d.show.splash = demoSplash;
+    if (['intro', 'break', 'final'].indexOf(q('t')) >= 0) d.show.title = q('t');
+    if (q('pos')) d.cfg.pos = q('pos');
     doc = d; renderBug(); layout(); tick();
     console.log('overlay: демо-режим, Firestore не используется');
   }

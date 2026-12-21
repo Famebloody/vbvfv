@@ -72,7 +72,7 @@ test('view up: ход и кламп', function () {
   var d = doc({ clock: running(37 * MIN + 12000) });
   assert.deepStrictEqual(B.view(d, 1000), { main: '37:12', extra: '', ended: false });
   d = doc({ clock: running(44 * MIN + 50000) });
-  assert.deepStrictEqual(B.view(d, 1000 + 20000), { main: '45:00', extra: '', ended: true });
+  assert.deepStrictEqual(B.view(d, 1000 + 20000), { main: '45:00', extra: '+0:10', ended: true });
 });
 
 test('displayBase и сквозное время при прямом отсчёте', function () {
@@ -90,7 +90,7 @@ test('displayBase и сквозное время при прямом отсчё�
   d = doc({ period: 'h2', clock: running(0, { carry: 45 * MIN }) });
   assert.deepStrictEqual(B.view(d, 1000), { main: '45:00', extra: '', ended: false });
   assert.strictEqual(B.view(d, 1000 + 61500).main, '46:01');
-  assert.deepStrictEqual(B.view(d, 1000 + 45 * MIN), { main: '90:00', extra: '', ended: true });
+  assert.deepStrictEqual(B.view(d, 1000 + 45 * MIN), { main: '90:00', extra: '+0:00', ended: true });
   assert.strictEqual(B.view(d, 1000 + 50 * MIN).main, '90:00');
   // добавленное время во 2 тайме: '90:00 +1:23'
   d = doc({ period: 'h2', clock: running(45 * MIN + 83000, { carry: 45 * MIN, added: true }) });
@@ -128,6 +128,15 @@ test('view down: обратный отсчёт и кламп в 0', function () 
   assert.strictEqual(v.ended, true);
 });
 
+test('авто-добавленное время без clock.added', function () {
+  var d = doc({ clock: running(45 * MIN - 1000) });
+  assert.strictEqual(B.view(d, 1000 + 1000).extra, '+0:00');
+  assert.strictEqual(B.view(d, 1000 + 66000).extra, '+1:05');
+  d.cfg.dir = 'down';
+  assert.deepStrictEqual(B.view(d, 1000 + 66000), { main: '00:00', extra: '+1:05', ended: true });
+  assert.strictEqual(B.view(doc({ clock: { running: false, base: 30 * MIN, at: null, carry: 0 } }), 5).extra, '');
+});
+
 test('view added: добавленное время', function () {
   var d = doc({ clock: running(45 * MIN, { added: true }) });
   assert.deepStrictEqual(B.view(d, 1000 + 83000), { main: '45:00', extra: '+1:23', ended: true });
@@ -146,7 +155,7 @@ test('matchMs: кламп, added, carry, неигровой период', funct
   var d = doc({ clock: running(10 * MIN) });
   assert.strictEqual(B.matchMs(d, 1000), 10 * MIN);
   d = doc({ clock: running(50 * MIN) });
-  assert.strictEqual(B.matchMs(d, 1000), 45 * MIN);
+  assert.strictEqual(B.matchMs(d, 1000), 50 * MIN);
   d = doc({ clock: running(50 * MIN, { added: true }) });
   assert.strictEqual(B.matchMs(d, 1000), 50 * MIN);
   d = doc({ period: 'h2', clock: running(MIN, { carry: 45 * MIN }) });

@@ -92,7 +92,7 @@
 
   // Что показать на часах: { main, extra, ended }.
   // main: 'up' — сквозное 'mm:ss' (displayBase + время периода), секунды вниз (floor); 'down' — 'mm:ss' вверх (ceil): сразу после старта 45:00.
-  // extra: '+m:ss' (floor), только при clock.added после конца периода.
+  // extra: '+m:ss' (floor) — добавленное время идёт автоматически после конца периода (main замирает); считается из clock, без записи в БД.
   // Неигровой период (brk/so/end): main = '' — оверлей показывает только подпись периода.
   function view(doc, serverNow) {
     var P = periodMs(doc);
@@ -103,18 +103,18 @@
     var main = (doc.cfg && doc.cfg.dir === 'down')
       ? mss(Math.ceil(Math.max(P - el, 0) / 1000), true)
       : fmt(displayBase(doc) + Math.min(el, P));
-    var extra = clock.added && ended ? '+' + mss(Math.floor((el - P) / 1000), false) : '';
+    var extra = ended && (el > P || clock.running || clock.added) ? '+' + mss(Math.floor((el - P) / 1000), false) : '';
     return { main: main, extra: extra, ended: ended };
   }
 
-  // Игровое время матча: carry + время текущего периода (клампится, если не идёт добавленное).
+  // Игровое время матча: carry + время текущего периода (добавленное время включается автоматически).
   function matchMs(doc, serverNow) {
     var clock = doc.clock || {};
     var carry = clock.carry || 0;
     var P = periodMs(doc);
     if (!P) return carry;
     var el = elapsed(clock, serverNow);
-    return carry + Math.min(el, P) + (clock.added ? Math.max(el - P, 0) : 0);
+    return carry + Math.min(el, P) + Math.max(el - P, 0);
   }
 
   var PEN_MS = { '5': 5 * MIN, '10': 10 * MIN, 'match': Infinity };

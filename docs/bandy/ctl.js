@@ -255,20 +255,12 @@
     $('#tb-extra').textContent = v.extra;
     $('#cl-main').textContent = v.main || '—';
     $('#cl-extra').textContent = v.extra;
-    $('#cl-state').textContent = !P ? 'Часы не идут в этом периоде' : c.running ? (c.added ? 'Идёт добавленное время' : 'Идёт') :
-      v.ended && !c.added ? 'Период окончен' : 'Пауза';
+    $('#cl-state').textContent = !P ? 'Часы не идут в этом периоде' : c.running ? (v.ended ? 'Идёт добавленное время' : 'Идёт') : 'Пауза';
     var play = $('#tb-play');
     play.textContent = c.running ? '⏸' : '▶';
     play.classList.toggle('run', !!c.running);
-    play.classList.toggle('off', !P || (v.ended && !c.added && !c.running));
-    $('#btn-added').hidden = !(P && v.ended && !c.added && !c.running);
-
-    // автостоп в конце периода
-    if (c.running && v.ended && !c.added && !stopSent) {
-      stopSent = true;
-      upd({ 'clock.running': false, 'clock.base': P, 'clock.at': null, 'clock.sync': TS() })
-        .then(function (ok) { if (!ok) stopSent = false; }); // не записалось — автостоп повторится
-    }
+    play.classList.toggle('off', !P);
+    $('#btn-added').hidden = true; // добавленное время теперь автоматическое
 
     var nPens = 0;
     // удаления: список перестраиваем только при смене состава, иначе меняем текст
@@ -317,10 +309,9 @@
     var c = doc.clock, P = B.periodMs(doc), t = now();
     if (c.running) {
       var el = B.elapsed(c, t);
-      upd({ 'clock.running': false, 'clock.base': Math.round(c.added ? el : Math.min(el, P)), 'clock.at': null, 'clock.sync': TS() });
+      upd({ 'clock.running': false, 'clock.base': Math.round(el), 'clock.at': null, 'clock.sync': TS() });
     } else {
       if (!P) return toast('В периоде «' + B.periodLabel(doc.period) + '» часы не идут');
-      if (B.view(doc, t).ended && !c.added) return toast('Период окончен: «Добавленное время» или следующий период');
       upd({ 'clock.running': true, 'clock.at': TS(), 'clock.sync': TS() });
     }
   }
@@ -329,7 +320,7 @@
   function setElapsed(el) {
     var c = doc.clock, P = B.periodMs(doc);
     if (!P) return toast('В этом периоде часы не идут');
-    el = Math.max(0, c.added ? el : Math.min(el, P));
+    el = Math.max(0, c.added || B.elapsed(c, now()) >= P ? el : Math.min(el, P));
     var d = { 'clock.base': Math.round(el), 'clock.sync': TS() };
     if (c.running) d['clock.at'] = TS();
     if (c.added && el < P) d['clock.added'] = false; // откатились в основное время
@@ -341,7 +332,7 @@
   // В добавленном времени «+» всегда увеличивает «+m:ss» и не выходит из добавленного.
   function adjust(delta) {
     var c = doc.clock, P = B.periodMs(doc), el = B.elapsed(c, now());
-    if (c.added && el >= P) return setElapsed(Math.max(P, el + delta));
+    if (el >= P) return setElapsed(Math.max(P, el + delta));
     setElapsed(el + (doc.cfg.dir === 'down' ? -delta : delta));
   }
 
@@ -370,7 +361,7 @@
     if (target === doc.period) return;
     if (Date.now() - lastAdv < 800) return;   // двойной клик не проскакивает период
     lastAdv = Date.now();
-    var undo = { period: doc.period, carry: c.carry || 0, base: Math.round(P ? (c.added ? el : Math.min(el, P)) : (c.base || 0)), added: !!c.added };
+    var undo = { period: doc.period, carry: c.carry || 0, base: Math.round(P ? el : (c.base || 0)), added: !!c.added };
     var carry = P ? Math.max((c.carry || 0) + P, B.matchMs(doc, t)) : (c.carry || 0);
     stopSent = false;
     upd({ period: target, 'clock.carry': carry, 'clock.base': 0, 'clock.running': false, 'clock.at': null,
