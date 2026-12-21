@@ -490,6 +490,16 @@
   TEAMS.forEach(function (tm) {
     ['in-', 'ng-'].forEach(function (p) { fillLogos($('#' + p + tm + '-l'), pickTeam.bind(null, p + tm)); });
   });
+  // справочник из Firestore (teams/{id}); при ошибке/пустоте остаётся манифест logos.js
+  try {
+    firebase.firestore().collection('teams').orderBy('name').get().then(function (qs) {
+      var l = [];
+      qs.forEach(function (x) { var t = x.data(); l.push({ id: x.id, name: t.name || x.id, city: t.city || '', short: t.short || '', color: t.color || '', src: t.logo || '' }); });
+      if (!l.length) return;
+      TEAM_LIST = l;
+      $$('.lsel').forEach(function (d) { if (d.setItems) d.setItems(l); });
+    }).catch(function () {});
+  } catch (e) {}
   mq.addEventListener('change', function () { $$('.lsel').forEach(manualSync); });
   // ручные поля: на десктопе всегда видны, на телефоне — под «Изменить вручную» (открыты, если команда не выбрана)
   function manualSync(d) { var m = d.parentNode.querySelector('.manual'); if (m) m.open = mq.matches || d.value === ''; }
@@ -543,6 +553,10 @@
       lb.appendChild(r); lb.appendChild(pic(l)); lb.appendChild(t); box.appendChild(lb);
     }
     items.forEach(row);
+    d.setItems = function (list) {
+      items = [{ id: '', name: '— вручную —' }].concat(list); box.textContent = '';
+      items.forEach(row); show(cur);
+    };
     function show(id) {
       var l = items.filter(function (x) { return x.id === id; })[0];
       if (!l) { l = { id: id, name: id + ' (файл не найден)' }; items.push(l); row(l); }

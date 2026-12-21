@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f2a63">
+  <title>Справочник команд — хоккей с мячом</title>
+  <link rel="icon" href="../favicon.ico">
+  <link rel="stylesheet" href="ctl.css">
+  <link rel="stylesheet" href="teams.css">
+  <script src="../js/firebase-app.js"></script>
+  <script src="../js/firebase-auth.js"></script>
+  <script src="../js/firebase-firestore.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="logos.js"></script>
+</head>
+<body>
+<main class="wrap">
+  <section class="card">
+    <h1>Справочник команд <small>хоккей с мячом</small></h1>
+    <div id="auth-out"><button id="login" class="btn primary">Войти через Google</button></div>
+    <div id="auth-in" hidden>
+      <p>Вы вошли: <b id="u-mail"></b></p>
+      <p class="muted">UID: <code id="u-uid"></code> <button id="copy-uid" class="btn ghost">Копировать UID</button></p>
+      <button id="logout" class="btn ghost">Выйти</button>
+    </div>
+    <p id="msg" class="warn" hidden></p>
+  </section>
+
+  <section class="card" id="form-card" hidden>
+    <h2 id="f-title">Добавить команду</h2>
+    <form id="f" autocomplete="off">
+      <input id="f-name" placeholder="Название" required maxlength="60">
+      <input id="f-city" placeholder="Город" maxlength="40">
+      <input id="f-short" placeholder="Короткое (3 буквы)" maxlength="6">
+      <label class="row">Цвет <input id="f-color" type="color" value="#c8102e"></label>
+      <label class="row">Логотип <input id="f-file" type="file" accept=".png,.jpg,.jpeg,.svg,.webp,image/png,image/jpeg,image/svg+xml,image/webp"></label>
+      <div class="prev"><img id="f-prev" alt="" hidden><button type="button" id="f-nologo" class="btn ghost" hidden>Убрать логотип</button></div>
+      <div class="row">
+        <button class="btn primary" type="submit" id="f-save">Сохранить</button>
+        <button class="btn ghost" type="button" id="f-cancel">Отмена</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Команды <button id="add" class="btn" hidden>+ Добавить</button></h2>
+    <ul id="list" class="list"></ul>
+  </section>
+</main>
+<script src="teams.js"></script>
+</body>
+</html>

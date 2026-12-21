@@ -191,8 +191,24 @@
   // ---------- заглушка ----------
   var LOGOS = window.BANDY_LOGOS || {};   // logos.js (может отсутствовать)
   // Логотип команды — только по id из манифеста; строку из документа в src не подставляем
+  var isDemo = /[?&]demo=1(&|$)/.test(location.search);
+  var fsLogo = new Map();   // id -> data URL из teams/{id} ('' = нет); заполняется после ответа
+  var fsWait = {};
   function teamLogo(id) {
-    return (LOGOS.teams || []).filter(function (x) { return id && x.id === id; })[0] || null;
+    if (!id) return null;
+    var m = (LOGOS.teams || []).filter(function (x) { return x.id === id; })[0] || null;
+    if (isDemo) return m;
+    if (fsLogo.has(id)) return fsLogo.get(id) ? { id: id, src: fsLogo.get(id), name: (m && m.name) || '' } : m;
+    if (!fsWait[id]) {
+      fsWait[id] = 1;
+      var done = function (v) { fsLogo.set(id, v || ''); if (doc) { renderBug(); layout(); } };
+      try {
+        firebase.firestore().collection('teams').doc(id).get().then(function (x) {
+          var t = x.exists && x.data(); done(t && typeof t.logo === 'string' && t.logo.indexOf('data:image/') === 0 ? t.logo : '');
+        }).catch(function () { done(''); });
+      } catch (e) { done(''); }
+    }
+    return m;
   }
   var badLogo = {};   // src, которые не загрузились
   function goodLogo(t) { var lg = teamLogo(t.logo); return lg && !badLogo[lg.src] ? lg : null; }
