@@ -237,7 +237,18 @@
     $('#sw-splash').checked = !!doc.show.splash;
     $('#sw-partners').checked = doc.show.partners !== false;
     $('#splash-note').classList.toggle('hot', !!doc.show.splash);
-    $$('[data-act="title"]').forEach(function (b) { b.classList.toggle('on', doc.show.title === b.dataset.v); });
+    $$('[data-act="title"]').forEach(function (b) { b.classList.toggle('on', doc.show.title === b.dataset.v);
+      if (b.dataset.v === 'custom') {
+        var nf = doc.show.title !== 'custom' && !customSet();
+        b.classList.toggle('need', nf);
+        if (nf) b.title = 'Сначала заполните на вкладке «Подготовка»'; else b.removeAttribute('title');
+      }
+    });
+    // индикатор «в эфире»
+    var sh = doc.show, T = { intro: 'Заставка', break: 'Перерыв', final: 'Итог', custom: 'Свой текст' };
+    var air = sh.splash ? ['Заглушка'] : [sh.title ? T[sh.title] : (sh.bug && 'Табло')].filter(Boolean);
+    $('#tb-air').classList.toggle('on', air.length > 0);
+    $('#tb-air-t').textContent = air.length ? air.join(' + ') : 'Ничего';
     // настройки
     $$('.seg[data-cfg]').forEach(function (s) {
       var v = String(doc.cfg[s.dataset.cfg] == null ? s.dataset.def : doc.cfg[s.dataset.cfg]);
@@ -472,8 +483,28 @@
   }
 
   // ---------- Плашки ----------
+  function customSet() { return !!$('#tc-h').value.trim(); }
+  function needCustom() { var b = $('[data-act="title"][data-v="custom"]'); if (b && doc) b.classList.toggle('need', doc.show.title !== 'custom' && !customSet()); }
+  $('#tc-h').addEventListener('input', needCustom);
+  // «Свой текст»: поля — источник правды. true — действие выполнено/заблокировано
+  function customGate() {
+    var ch = $('#tc-h'), h = ch.value.trim(), s = $('#tc-s').value.trim(), c = doc.title_custom || {};
+    if (!h) {
+      if (doc.show.title === 'custom') return false;
+      setTab('show'); ch.classList.add('err'); ch.focus(); ch.scrollIntoView({ block: 'center' });
+      ch.addEventListener('input', function f() { ch.classList.remove('err'); ch.removeEventListener('input', f); });
+      return true;
+    }
+    if (h !== (c.h || '') || s !== (c.s || '')) {
+      clean('#tc-h, #tc-s');
+      upd({ title_custom: { h: h, s: s }, 'show.title': 'custom' });
+      return true;
+    }
+    return false;
+  }
   function title(v) {
     if (!doc) return;
+    if (v === 'custom' && customGate()) return;
     upd({ 'show.title': doc.show.title === v ? null : v });
   }
   function toggleBug() { if (doc) upd({ 'show.bug': !doc.show.bug }); }
@@ -485,17 +516,19 @@
   $('#sw-partners').addEventListener('change', function () { if (doc) upd({ 'show.partners': this.checked }); });
 
   // ---------- Настройки ----------
-  var TEAM_LIST = (window.BANDY_LOGOS && window.BANDY_LOGOS.teams) || [];
+  function byName(a, b) { return a.name.localeCompare(b.name, 'ru', { sensitivity: 'base' }); }
+  var TEAM_LIST = ((window.BANDY_LOGOS && window.BANDY_LOGOS.teams) || []).slice().sort(byName);
   var mq = window.matchMedia('(min-width: 900px)');
   TEAMS.forEach(function (tm) {
     ['in-', 'ng-'].forEach(function (p) { fillLogos($('#' + p + tm + '-l'), pickTeam.bind(null, p + tm)); });
   });
   // справочник из Firestore (teams/{id}); при ошибке/пустоте остаётся манифест logos.js
   try {
-    firebase.firestore().collection('teams').orderBy('name').get().then(function (qs) {
+    firebase.firestore().collection('teams').get().then(function (qs) {
       var l = [];
       qs.forEach(function (x) { var t = x.data(); l.push({ id: x.id, name: t.name || x.id, city: t.city || '', short: t.short || '', color: t.color || '', src: t.logo || '' }); });
       if (!l.length) return;
+      l.sort(byName);
       TEAM_LIST = l;
       $$('.lsel').forEach(function (d) { if (d.setItems) d.setItems(l); });
     }).catch(function () {});
@@ -543,19 +576,32 @@
     var items = [{ id: '', name: '— вручную —' }].concat(TEAM_LIST);
     var sum = d.querySelector('summary'), box = document.createElement('div'), cur = '';
     box.className = 'lsel-list'; box.setAttribute('role', 'radiogroup'); box.setAttribute('aria-label', 'Команда');
-    d.appendChild(box);
+    var q = document.createElement('input'), none = document.createElement('div');
+    q.type = 'search'; q.className = 'lsel-q'; q.placeholder = 'Поиск команды'; q.autocomplete = 'off';
+    none.className = 'lsel-none'; none.textContent = 'Ничего не найдено'; none.hidden = true;
+    d.appendChild(q); d.appendChild(box);
+    function norm(v) { return (v || '').toLowerCase().replace(/ё/g, 'е'); }
+    function filt() {
+      var k = norm(q.value.trim()), n = 0;
+      $$('label', box).forEach(function (lb) { var h = !!k && lb.dataset.q.indexOf(k) < 0; lb.hidden = h; if (!h) n++; });
+      none.hidden = n > 0;
+    }
+    q.addEventListener('input', filt);
+    d.addEventListener('toggle', function () {
+      if (d.open) { if (window.matchMedia('(pointer:fine)').matches) q.focus(); } else { q.value = ''; filt(); }
+    });
     function pic(l) { var i = document.createElement('img'); i.alt = ''; if (l.src) i.src = l.src; else i.style.visibility = 'hidden'; return i; }
     function cityEl(l) { var m = document.createElement('small'); m.textContent = l.city || ''; return m; }
     function row(l) {
       var lb = document.createElement('label'), r = document.createElement('input'), t = document.createElement('span');
-      lb.className = 'lsel-r'; r.type = 'radio'; r.name = d.id; r.value = l.id; t.textContent = l.name;
+      lb.className = 'lsel-r'; lb.dataset.q = l.id ? norm(l.name + ' ' + (l.city || '')) : '\0'; r.type = 'radio'; r.name = d.id; r.value = l.id; t.textContent = l.name;
       t.appendChild(cityEl(l));
       lb.appendChild(r); lb.appendChild(pic(l)); lb.appendChild(t); box.appendChild(lb);
     }
-    items.forEach(row);
+    items.forEach(row); box.appendChild(none);
     d.setItems = function (list) {
       items = [{ id: '', name: '— вручную —' }].concat(list); box.textContent = '';
-      items.forEach(row); show(cur);
+      items.forEach(row); box.appendChild(none); filt(); show(cur);
     };
     function show(id) {
       var l = items.filter(function (x) { return x.id === id; })[0];
@@ -670,6 +716,12 @@
       case 'so-undo': return kickUndo();
       case 'title': return title(b.dataset.v);
       case 'custom':
+        var ch = $('#tc-h');
+        if (!ch.value.trim()) {
+          ch.classList.add('err'); ch.focus();
+          ch.addEventListener('input', function f() { ch.classList.remove('err'); ch.removeEventListener('input', f); });
+          return;
+        }
         clean('#tc-h, #tc-s');
         return upd({ title_custom: { h: $('#tc-h').value.trim(), s: $('#tc-s').value.trim() }, 'show.title': 'custom' });
       case 'teams': return saveTeams();
@@ -714,7 +766,10 @@
     if (k === 'KeyG') return replay();
     if (k === 'KeyB') return toggleBug();
     if (k === 'KeyZ') return toggleSplash();
-    if (k === 'KeyT') return upd({ 'show.title': doc.show.title ? null : lastTitle });
+    if (k === 'KeyT') {
+      if (!doc.show.title && lastTitle === 'custom' && customGate()) return;
+      return upd({ 'show.title': doc.show.title ? null : (lastTitle === 'custom' && !customSet() ? 'intro' : lastTitle) });
+    }
     if (k === 'Escape' && doc.show.title) return upd({ 'show.title': null });
   });
 })();

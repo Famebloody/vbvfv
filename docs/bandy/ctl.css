@@ -18,7 +18,7 @@ h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1.5px; color: v
 .muted { color: var(--muted); } .small { font-size: 13px; margin: 8px 0 0; }
 .warn { background: #5a1610; border: 1px solid var(--red); border-radius: 8px; padding: 10px; }
 a { color: #fff; }
-.clr { display: inline-block; width: 8px; height: 22px; border-radius: 3px; background: #888; flex: none; box-shadow: 0 0 0 1px rgba(255,255,255,.35); }
+.clr { display: inline-block; width: 8px; height: 22px; border-radius: 3px; background: #888; flex: none; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.45); }
 
 /* ===== Кнопки ===== */
 .btn, .tabs button, .seg button, .play {
@@ -32,6 +32,7 @@ a { color: #fff; }
 .btn.danger { background: transparent; border-color: var(--red); color: #ff8a80; }
 .btn.ok { background: var(--ok); border-color: var(--ok); font-weight: 700; }
 .btn.bad { background: #6b1a14; border-color: var(--red); font-weight: 700; }
+.btn.toggle.need { opacity: .5; cursor: default; }
 .btn.toggle.on { background: #fff; color: var(--card); border-color: #fff; font-weight: 700; }
 .btn.wide { width: 100%; margin-top: 10px; }
 .btn:disabled { opacity: .4; pointer-events: none; }
@@ -42,6 +43,7 @@ input, select { font: inherit; color: var(--text); background: #0a1f4b; border: 
 input:focus, select:focus { outline: 2px solid #fff; outline-offset: -1px; }
 input[type=color] { width: 52px; flex: none; padding: 3px; cursor: pointer; }
 input::placeholder { color: #6f82ad; }
+input.err { border-color: var(--red); box-shadow: 0 0 0 2px var(--red); }
 .field { display: block; font-size: 13px; color: var(--muted); margin-top: 10px; }
 .field input { margin-top: 4px; color: var(--text); font-size: 16px; }
 
@@ -55,6 +57,11 @@ input::placeholder { color: #6f82ad; }
 .chip .clr { height: 26px; width: 6px; }
 .tb-num { font: 700 28px/1 var(--num); background: #fff; color: var(--card); border-radius: 6px; padding: 4px 8px; display: flex; gap: 4px; font-variant-numeric: tabular-nums; }
 .tb-num i { font-style: normal; opacity: .45; }
+.tb-air { display: flex; align-items: center; gap: 5px; flex: none; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); white-space: nowrap; max-width: 30vw; overflow: hidden; text-overflow: ellipsis; }
+.tb-air i { width: 8px; height: 8px; border-radius: 50%; background: #6b7280; flex: none; }
+.tb-air.on { color: #fff; } .tb-air.on i { background: var(--red); box-shadow: 0 0 6px var(--red); }
+.tb-air #tb-air-t { overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 520px) { .tb-air #tb-air-t { display: none; } .tb-air.on #tb-air-t { display: none; } }
 .tb-clock { display: flex; flex-direction: column; align-items: center; min-width: 76px; }
 .tb-time { font: 700 24px/1 var(--num); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tb-time small { font-size: 14px; color: #ffb3ab; margin-left: 3px; }
@@ -194,15 +201,24 @@ kbd { background: var(--card2); border: 1px solid var(--line); border-radius: 4p
 
 /* ===== Десктоп: вкладки сверху, «Матч» и «Удаления» в две колонки ===== */
 @media (min-width: 900px) {
+  :root { --gut: max(10px, calc((100% - 960px) / 2 + 10px)); }
   body { padding-bottom: 0; }
-  .top { padding: 8px max(20px, calc((100% - 960px) / 2)) 11px; gap: 20px; }
+  .top { padding: 8px var(--gut) 11px; gap: 20px; }
+  .tb-air { font-size: 13px; max-width: none; }
+  .tb-air #tb-air-t { display: inline !important; }
   .tb-score { justify-content: flex-start; }
   .chip { font-size: 22px; } .tb-num { font-size: 34px; } .tb-time { font-size: 30px; } .tb-clock { min-width: 110px; }
   .play { width: 120px; height: 56px; font-size: 28px; }
-  .tabs { position: static; max-width: 1200px; margin: 10px auto 0; padding: 0 10px; background: transparent; border: 0; grid-template-columns: repeat(3, 1fr); }
+  .tabs { position: static; max-width: 960px; margin: 10px auto 0; padding: 0 10px; background: transparent; border: 0; grid-template-columns: repeat(3, 1fr); }
   .tabs [data-tab=pens] { display: none; }
   .tabs button { background: var(--card); border: 1px solid #1b3b7f; }
-  body[data-tab=match] main, body[data-tab=pens] main { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+  main { max-width: 960px; }
+  body[data-tab=match] main, body[data-tab=pens] main { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; align-items: start; }
+  body[data-tab=match] #tab-match { display: contents; }
+  body[data-tab=match] .mcol:first-child { grid-column: 1; grid-row: 1; }
+  body[data-tab=match] .mcol + .mcol { grid-column: 2; grid-row: 1 / span 2; }
+  body[data-tab=match] #tab-pens { grid-column: 1; grid-row: 2; }
+  .mcol { display: flex; flex-direction: column; }
   .c-screen { order: 6; }
   .manual > summary { display: none; }
   .manual .mf { margin-top: 8px; }
@@ -211,13 +227,6 @@ kbd { background: var(--card2); border: 1px solid var(--line); border-radius: 4p
   body[data-tab=match] #tab-pens { display: block; }
   body[data-tab=pens] #tab-match { display: flex; }
   .toast { bottom: 24px; }
-}
-
-@media (min-width: 1280px) {
-  main { max-width: 1500px; }
-  body[data-tab=match] main, body[data-tab=pens] main { grid-template-columns: 1fr 1fr 1fr; }
-  body[data-tab=match] #tab-match, body[data-tab=pens] #tab-match { display: contents; }
-  .mcol { display: flex; flex-direction: column; }
 }
 
 /* выбор логотипа с картинками */
@@ -240,6 +249,9 @@ kbd { background: var(--card2); border: 1px solid var(--line); border-radius: 4p
   .lsel[open] .lsel-list { animation: none; }
   .lsel::details-content { transition: none; }
 }
+.lsel-q { width: 100%; box-sizing: border-box; margin-top: 4px; }
+.lsel-r[hidden] { display: none; }
+.lsel-none { padding: 12px 10px; opacity: .6; }
 .lsel-r { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 10px; cursor: pointer; }
 .lsel-r:hover, .lsel-r:has(input:checked) { background: rgba(255,255,255,.08); }
 .lsel-r input { accent-color: var(--red); width: 20px; height: 20px; min-height: 0; padding: 0; margin: 0; flex: none; }

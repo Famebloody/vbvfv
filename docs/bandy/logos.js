@@ -1,4 +1,4 @@
-// Только партнёры. Команды хранятся в Firestore (teams), управление — bandy/teams.html.
+// Только партнёры. Команды хранятся в Firestore (teams), управление — teams.html?sport=bandy.
 // short/color необязательны: короткое = первые 3 буквы name, цвет = основной цвет логотипа.
 window.BANDY_LOGOS = {
   partners: [

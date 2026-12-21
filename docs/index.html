@@ -1,144 +1,97 @@
-<html>
-
-</html>
-
+<!DOCTYPE html>
+<html lang="ru">
 <head>
-  <meta http-equiv="content-type" content="text/html; charset=UTF-8">
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Scoreboard creator</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/node-uuid/1.4.8/uuid.min.js"
-    integrity="sha384-ojT96dIkO5uDUptuYUBcwQK3flLsTlH0IH2eqFDFzvsvyWu+Uj6z6kjaCUzanmkf"
-    crossorigin="anonymous"></script>
-  <link href="css/css.css" rel="stylesheet">
-  <script src="js/jquery-3.4.1.min.js"></script>
-  <link rel="stylesheet" type="text/css" href="css/styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scoreboard creator</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f4f6;color:#111827;font:16px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 14px 40px}
+h1{font-size:26px;font-weight:800;margin:8px 0 16px}
+.card{background:#fff;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+#sports{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+#sports button{position:relative;font:inherit;padding:18px 10px;border:2px solid transparent;cursor:pointer;opacity:.7;color:inherit}
+#sports button span{display:block;font-size:44px;line-height:1.2}
+#sports button b{display:block;margin-top:6px}
+#sports button.on{border-color:#2563eb;background:#eff6ff;opacity:1}
+#sports button.on::after{content:"✓";position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;background:#2563eb;color:#fff;font-size:14px;line-height:22px}
+#panel{margin-top:16px;padding:20px}
+h2{font-size:24px;font-weight:800;margin:0 0 16px}
+label{font-weight:600;font-size:14px;color:#374151}
+.row{display:flex;gap:8px;margin:6px 0 16px}
+input{flex:1;min-width:0;font:inherit;padding:12px;border:1px solid #d1d5db;border-radius:10px}
+.btn{display:block;font:inherit;font-weight:700;text-align:center;text-decoration:none;padding:14px;border-radius:10px;border:2px solid #2563eb;background:#fff;color:#2563eb;cursor:pointer}
+.btn.p{background:#2563eb;color:#fff}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btns .w{grid-column:1/-1}
+#links{font-size:12px;color:#6b7280;word-break:break-all;margin:14px 0 0}
+#links div{margin-top:4px}
+@media(max-width:480px){#sports{grid-template-columns:1fr 1fr}.btns{grid-template-columns:1fr}}
+</style>
 </head>
-
 <body>
-  <div class="container">
-    <div class="row text-center">
-      <div class="col-xs-12 col-md-6">
-        <div class="panel panel-default">
-          <div class="panel-heading">
-            <h3 class="panel-title">Создание игры</h3>
-          </div>
-          <div class="panel-body">
-            <div class="panel-body">
-              <label for="sport">Вид спорта</label>
-              <select id="sport" style="font-size: 18px; width: 100%; padding: 10px; margin-bottom: 10px;">
-                <option value="volleyball">Волейбол</option>
-                <option value="bandy">Хоккей с мячом</option>
-              </select>
-              <label for="game_id">Game ID</label>
-              <input id="game_id" value="demo" style="flex: 1; font-size: 18px; width: 100%; padding: 10px;">
-            </div>
-            <div class="panel-body">
-              <a class="scoreboard-btn btn btn-sm btn-info" target="_blank" href="#">Табло</a>
-              <button id="copy_scoreboard_btn" type="button" class="btn btn-sm btn-info" style="margin-left: 5px;">📋
-                Копировать</button>
-              <br>
-              <span id="scoreboard_link"
-                style="font-size: 12px; color: #666; word-break: break-all; display: block; margin-top: 5px;"></span>
-              <hr />
-              <a class="ctl-btn btn btn-sm btn-info" target="_blank" href="#">Управление</a>
-              <button id="copy_ctl_btn" type="button" class="btn btn-sm btn-info" style="margin-left: 5px;">📋
-                Копировать</button>
-              <br>
-              <span id="ctl_link"
-                style="font-size: 12px; color: #666; word-break: break-all; display: block; margin-top: 5px;"></span>
-            </div>
-          </div>
-        </div>
-      </div>
+<main>
+  <h1>Выберите вид спорта</h1>
+  <div id="sports"></div>
+  <div id="panel" class="card">
+    <h2 id="title"></h2>
+    <label for="gid">Номер игры</label>
+    <div class="row"><input id="gid"><button class="btn" id="new">Новый номер</button></div>
+    <div class="btns">
+      <a class="btn p" id="ov" target="_blank">Табло</a>
+      <a class="btn p" id="ct" target="_blank">Пульт</a>
+      <button class="btn w" id="cp">Копировать ссылки</button>
+      <a class="btn w" id="tm" target="_blank">Справочник команд</a>
     </div>
-    <p style="text-align:center"><a href="bandy/teams.html">Справочник команд (хоккей с мячом)</a></p>
-    <script>
-      var scoreboard_url = '';
-      var ctl_url = '';
+    <div id="links"></div>
+  </div>
+</main>
+<script src="js/sports.js"></script>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+var keys = Object.keys(SPORTS), cur = keys[0], urls = {};
+try { var s = localStorage.getItem('vbvfv_sport'); if (SPORTS[s]) cur = s; } catch (e) { }
 
-      function copyToClipboard(text, buttonId) {
-        var button = document.getElementById(buttonId);
-        var originalText = button.textContent;
+function render() {
+  var sp = SPORTS[cur];
+  $('sports').innerHTML = '';
+  keys.forEach(function (k) {
+    var b = document.createElement('button');
+    b.className = 'card' + (k == cur ? ' on' : '');
+    b.innerHTML = '<span>' + SPORTS[k].icon + '</span><b>' + SPORTS[k].name + '</b>';
+    b.onclick = function () {
+      cur = k;
+      try { localStorage.setItem('vbvfv_sport', k); } catch (e) { }
+      render();
+    };
+    $('sports').appendChild(b);
+  });
+  $('title').textContent = sp.icon + ' ' + sp.name;
+  var base = location.href.split(/[?#]/)[0].replace(/\/[^\/]*$/, '/');
+  var q = '?game=' + encodeURIComponent($('gid').value);
+  urls.ov = base + sp.overlay + q;
+  urls.ct = base + sp.ctl + q;
+  $('ov').href = urls.ov;
+  $('ct').href = urls.ct;
+  $('links').innerHTML = '<div>' + urls.ov + '</div><div>' + urls.ct + '</div>';
+  $('tm').style.display = sp.teams ? '' : 'none';
+  $('tm').href = 'teams.html?sport=' + cur;
+}
 
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text)
-            .then(function () {
-              button.textContent = '✓ Скопировано!';
-              setTimeout(function () {
-                button.textContent = originalText;
-              }, 2000);
-            })
-            .catch(function (err) {
-              console.error('Failed to copy:', err);
-              fallbackCopy(text, buttonId);
-            });
-        } else {
-          fallbackCopy(text, buttonId);
-        }
-      }
-
-      function fallbackCopy(text, buttonId) {
-        var button = document.getElementById(buttonId);
-        var originalText = button.textContent;
-        var textarea = document.createElement('textarea');
-        textarea.value = text;
-        document.body.appendChild(textarea);
-        textarea.select();
-        try {
-          document.execCommand('copy');
-          button.textContent = '✓ Скопировано!';
-          setTimeout(function () {
-            button.textContent = originalText;
-          }, 2000);
-        } catch (err) {
-          console.error('Fallback copy failed:', err);
-        }
-        document.body.removeChild(textarea);
-      }
-
-      var SPORTS = {
-        volleyball: { scoreboard: 'scoreboard.html', ctl: 'ctl.html', scoreboardLabel: 'Табло', ctlLabel: 'Управление' },
-        bandy: { scoreboard: 'bandy/overlay.html', ctl: 'bandy/ctl.html', scoreboardLabel: 'Оверлей для OBS', ctlLabel: 'Пульт управления' }
-      };
-
-      function updateLinks() {
-        var sport = SPORTS[$("#sport").val()] || SPORTS.volleyball;
-        var id = encodeURIComponent($("#game_id").val());
-        var base = window.location.href.split(/[?#]/)[0].replace(/\/[^\/]*$/, "/");
-        scoreboard_url = base + sport.scoreboard + "?game=" + id;
-        ctl_url = base + sport.ctl + "?game=" + id;
-        $(".scoreboard-btn").text(sport.scoreboardLabel);
-        $(".ctl-btn").text(sport.ctlLabel);
-        $(".ctl-btn").attr('href', ctl_url);
-        $("#ctl_link").text(ctl_url);
-        $(".scoreboard-btn").attr('href', scoreboard_url);
-        $("#scoreboard_link").text(scoreboard_url);
-      }
-
-      $("#game_id").change(updateLinks);
-
-      $("#sport").change(function () {
-        try { localStorage.setItem('vbvfv_sport', $(this).val()); } catch (e) { }
-        updateLinks();
-      });
-
-      try {
-        var savedSport = localStorage.getItem('vbvfv_sport');
-        if (savedSport && SPORTS[savedSport]) $("#sport").val(savedSport);
-      } catch (e) { }
-
-      $("#copy_scoreboard_btn").click(function () {
-        if (scoreboard_url) copyToClipboard(scoreboard_url, 'copy_scoreboard_btn');
-      });
-
-      $("#copy_ctl_btn").click(function () {
-        if (ctl_url) copyToClipboard(ctl_url, 'copy_ctl_btn');
-      });
-
-      $("#game_id").val(uuid()).change();
-    </script>
-
+$('gid').oninput = render;
+$('new').onclick = function () { $('gid').value = crypto.randomUUID(); render(); };
+$('cp').onclick = function () {
+  navigator.clipboard.writeText(urls.ov + '\n' + urls.ct).then(function () {
+    $('cp').textContent = '✓ Скопировано!';
+    setTimeout(function () { $('cp').textContent = 'Копировать ссылки'; }, 2000);
+  }).catch(function () {
+    $('cp').textContent = 'Не удалось скопировать';
+    setTimeout(function () { $('cp').textContent = 'Копировать ссылки'; }, 2000);
+  });
+};
+$('gid').value = crypto.randomUUID();
+render();
+</script>
 </body>
-
 </html>

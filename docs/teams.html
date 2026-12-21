@@ -4,20 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0f2a63">
-  <title>Справочник команд — хоккей с мячом</title>
-  <link rel="icon" href="../favicon.ico">
-  <link rel="stylesheet" href="ctl.css">
-  <link rel="stylesheet" href="teams.css">
-  <script src="../js/firebase-app.js"></script>
-  <script src="../js/firebase-auth.js"></script>
-  <script src="../js/firebase-firestore.js"></script>
-  <script src="../js/common.js"></script>
-  <script src="logos.js"></script>
+  <title>Справочник команд</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="css/teams.css">
+  <script src="js/firebase-app.js"></script>
+  <script src="js/firebase-auth.js"></script>
+  <script src="js/firebase-firestore.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/sports.js"></script>
 </head>
 <body>
 <main class="wrap">
   <section class="card">
-    <h1>Справочник команд <small>хоккей с мячом</small></h1>
+    <p><a href="index.html">← На главную</a></p>
+    <h1>Справочник команд <small id="sport"></small></h1>
     <div id="auth-out"><button id="login" class="btn primary">Войти через Google</button></div>
     <div id="auth-in" hidden>
       <p>Вы вошли: <b id="u-mail"></b></p>
@@ -35,7 +35,11 @@
       <input id="f-short" placeholder="Короткое (3 буквы)" maxlength="6">
       <label class="row">Цвет <input id="f-color" type="color" value="#c8102e"></label>
       <label class="row">Логотип <input id="f-file" type="file" accept=".png,.jpg,.jpeg,.svg,.webp,image/png,image/jpeg,image/svg+xml,image/webp"></label>
+      <small class="muted">…или вставьте картинку (Ctrl+V) или ссылку на неё</small>
+      <small class="muted">PNG или SVG с прозрачным фоном, без полей вокруг, желательно квадратный, от 256 px</small>
+      <div class="row url"><input id="f-url" type="url" placeholder="Ссылка на логотип"><button type="button" id="f-urlgo" class="btn">Загрузить</button></div>
       <div class="prev"><img id="f-prev" alt="" hidden><button type="button" id="f-nologo" class="btn ghost" hidden>Убрать логотип</button></div>
+      <p id="f-warn" class="warn" hidden>Похоже, у логотипа есть фон. Лучше загрузить версию с прозрачным фоном.</p>
       <div class="row">
         <button class="btn primary" type="submit" id="f-save">Сохранить</button>
         <button class="btn ghost" type="button" id="f-cancel">Отмена</button>
@@ -48,6 +52,6 @@
     <ul id="list" class="list"></ul>
   </section>
 </main>
-<script src="teams.js"></script>
+<script src="js/teams.js"></script>
 </body>
 </html>

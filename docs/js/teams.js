@@ -1,6 +1,14 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var teams = db.collection('teams'), user = null, editId = null, logo = '', existing = {};
+  var cfg = window.SPORTS && SPORTS[new URLSearchParams(location.search).get('sport')];
+  if (!cfg || !cfg.teams) {
+    $('msg').textContent = 'Неизвестный вид спорта или у него нет справочника'; $('msg').hidden = false;
+    $('auth-out').hidden = true;
+    Array.prototype.forEach.call(document.querySelectorAll('section.card:not(:first-child)'), function (e) { e.hidden = true; });
+    return;
+  }
+  $('sport').textContent = cfg.name; document.title = 'Справочник команд — ' + cfg.name;
+  var teams = db.collection(cfg.teams), user = null, editId = null, logo = '', existing = {};
   var MAXB = 300 * 1024;
 
   function msg(t) { $('msg').textContent = t || ''; $('msg').hidden = !t; }
@@ -54,6 +62,8 @@
           var c = document.createElement('canvas');
           c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
           c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+          var cx = c.getContext('2d'), w = c.width - 1, h = c.height - 1;
+          $('f-warn').hidden = [[0, 0], [w, 0], [0, h], [w, h]].filter(function (q) { return cx.getImageData(q[0], q[1], 1, 1).data[3] > 200; }).length < 3;
           var d = c.toDataURL('image/png');
           if (d.length > MAXB) d = c.toDataURL('image/webp', 0.9);
           if (d.indexOf('data:image/') !== 0 || d.length > MAXB) return rej(new Error('логотип слишком большой (>300 КБ)'));
@@ -78,14 +88,16 @@
     $('f-name').value = t.name || ''; $('f-city').value = t.city || '';
     $('f-short').value = t.short || ''; $('f-short').dataset.dirty = t.short ? '1' : '';
     $('f-color').value = /^#[0-9a-f]{6}$/i.test(t.color || '') ? t.color : '#c8102e';
-    $('f-file').value = ''; setLogo(t.logo);
+    $('f-file').value = ''; setLogo(t.logo); $('f-warn').hidden = true;
     $('form-card').hidden = false; $('f-name').focus();
   }
   function closeForm() { $('form-card').hidden = true; editId = null; }
 
   function render(snap) {
     var ul = $('list'); ul.textContent = ''; existing = {};
-    snap.forEach(function (doc) {
+    var docs = []; snap.forEach(function (x) { docs.push(x); });
+    docs.sort(function (a, b) { return (a.data().name || '').localeCompare(b.data().name || '', 'ru', { sensitivity: 'base' }); });
+    docs.forEach(function (doc) {
       var t = doc.data(); existing[doc.id] = t;
       var li = document.createElement('li');
       if (okImg(t.logo)) { var im = document.createElement('img'); im.alt = ''; im.src = t.logo; li.appendChild(im); }
@@ -111,7 +123,7 @@
     if (!ul.children.length) { var m = document.createElement('li'); m.textContent = 'Пока пусто'; ul.appendChild(m); }
   }
   var lastSnap = null;
-  teams.orderBy('name').onSnapshot(function (s) { lastSnap = s; msg(''); render(s); }, fail);
+  teams.onSnapshot(function (s) { lastSnap = s; msg(''); render(s); }, fail);
 
   firebase.auth().onAuthStateChanged(function (u) {
     user = u;
@@ -130,16 +142,35 @@
   };
   $('add').onclick = function () { openForm(null); };
   $('f-cancel').onclick = closeForm;
-  $('f-nologo').onclick = function () { setLogo(''); $('f-file').value = ''; };
+  $('f-nologo').onclick = function () { setLogo(''); $('f-warn').hidden = true; $('f-file').value = ''; };
   $('f-name').oninput = function () { if (!$('f-short').dataset.dirty) $('f-short').value = shortOf($('f-name').value); };
   $('f-short').oninput = function () { $('f-short').dataset.dirty = '1'; };
-  $('f-file').onchange = function () {
-    var f = this.files[0]; if (!f) return;
-    processLogo(f).then(function (d) {
+  function useBlob(f) {
+    $('f-warn').hidden = true;
+    return processLogo(f).then(function (d) {
       setLogo(d); msg('');
       logoColor(d, function (c) { if (c) $('f-color').value = c; });
     }).catch(fail);
-  };
+  }
+  $('f-file').onchange = function () { if (this.files[0]) useBlob(this.files[0]); };
+  function loadURL(u) {
+    u = (u || '').trim(); if (!/^https?:\/\/\S+$/i.test(u)) return msg('Введите ссылку http(s)://…');
+    var bad = 'Сайт не отдаёт картинку напрямую. Откройте её, нажмите правой кнопкой → «Копировать картинку» и вставьте сюда Ctrl+V.';
+    msg('Загрузка…');
+    fetch(u).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) {
+      var t = b.type || (/\.svg(\?|#|$)/i.test(u) ? 'image/svg+xml' : '');
+      if (!/^image\//.test(t)) throw 0;
+      return useBlob(t === b.type ? b : new Blob([b], { type: t }));
+    }, function () { throw 0; }).catch(function (e) { e === 0 ? msg(bad) : fail(e); });
+  }
+  $('f-urlgo').onclick = function () { loadURL($('f-url').value); };
+  document.addEventListener('paste', function (ev) {
+    if ($('form-card').hidden || !ev.clipboardData) return;
+    var its = ev.clipboardData.items || [], i, f;
+    for (i = 0; i < its.length; i++) if (/^image\//.test(its[i].type) && (f = its[i].getAsFile())) { ev.preventDefault(); return useBlob(f); }
+    var t = (ev.clipboardData.getData('text') || '').trim(), a = document.activeElement;
+    if (/^https?:\/\/\S+$/i.test(t) && !(a && a.matches('input:not([type=file]):not([type=color]),textarea'))) { ev.preventDefault(); $('f-url').value = t; loadURL(t); }
+  });
   $('f').onsubmit = function (ev) {
     ev.preventDefault();
     var name = $('f-name').value.trim(); if (!name) return;
@@ -148,5 +179,4 @@
     p.then(closeForm).catch(fail);
   };
 
-  window.__processLogo = processLogo; window.__logoColor = logoColor; // для проверки в консоли
 })();

@@ -128,7 +128,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: transparent;
 .stage[data-pos="tl"] .sb { left: 60px; top: 50px; }
 /* bc: в центре экрана — счёт: колонки слева и справа от счёта равной ширины (1fr), блоки команд растягиваются */
 .stage[data-pos="bc"] .sb { left: 50%; bottom: 86px; transform: translateX(-50%); }
-.stage[data-pos="bc"] .bug { display: grid; grid-template-columns: 1fr auto 1fr; }
+.stage[data-pos="bc"] .bug { display: grid; grid-template-columns: 344px auto 470px; }   /* блок команды 280px (лого 84 + «ШШШШ» влезает с запасом) + бейдж 64 слева / часы 190 справа */
+.stage[data-pos="bc"] .col { flex: 1 1 0; min-width: 0; }
+.stage[data-pos="bc"] .team { min-width: 0; flex-basis: 0; }
 .stage[data-pos="bc"] .team .nm { flex: 1; text-align: center; }
 .stage[data-pos="bc"] .pens { top: auto; bottom: 100%; border-radius: 8px 8px 0 0; }
 
@@ -143,7 +145,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: transparent;
 .title .top .sd > .lg, .title .top .sd > .c { flex: none; }
 .title .top .s { background: var(--score-bg); color: var(--score-tx); padding: 0 18px; border-radius: 6px; font-variant-numeric: tabular-nums; }
 .title .top .vs { opacity: .5; }
-.title .top .lg { height: 56px; max-width: 110px; object-fit: contain; filter: drop-shadow(0 1px 2px rgba(0,0,0,.45)); }
+.title .top .lg { height: 68px; max-width: 132px; object-fit: contain; filter: drop-shadow(0 1px 2px rgba(0,0,0,.45)); }
 .title .top .c { width: 14px; height: 50px; border-radius: 3px; box-shadow: var(--mark-ring); }
 .title .top { position: relative; }
 .title .top .tbg { position: absolute; right: 100%; top: 0; bottom: 0; aspect-ratio: 1; width: auto; box-sizing: border-box; }

@@ -58,6 +58,7 @@
   addEventListener('resize', fit); fit();
 
   // ---------- видимость: скорбаг, Title, смена темы/позиции ----------
+  var logosReady = false;   // первая загрузка: табло/Title ждут логотипы (см. gateLogos)
   function layout() {
     if (!doc) { setSb(false); setTitle(null); setSplash(false); return; }
     var cfg = doc.cfg || {};
@@ -78,7 +79,7 @@
     setSplash(splash);
     if (swapping) return;
 
-    var blocked = splash || Date.now() < splashOut;     // заглушка закрывает табло и Title
+    var blocked = splash || Date.now() < splashOut || !logosReady;     // заглушка закрывает табло и Title
     var t = !blocked && TITLES.indexOf(show.title) >= 0 ? show.title : null;
     var sbOn = !blocked && !!show.bug && !t;            // Title вытесняет табло в любой позиции
     // один уходит — другой входит с задержкой, чтобы не наложиться
@@ -152,12 +153,22 @@
     setHTML($('tb'), bot);
     fitTitle();
   }
-  // названия в Title: до ширины своей зоны (одинаковой для обеих команд), мельче 36 px — перенос
+  // названия в Title: до ширины своей зоны (одинаковой для обеих команд), мельче 46 px — перенос в 2 строки
   function fitTitle() {
     var t = $('tt'); if (!t) return;
     [].forEach.call(t.querySelectorAll('.sd'), function (sd) {
-      var o = sd.querySelector('.lg,.c'), s = sd.querySelector('span:not(.c)'), g = parseFloat(getComputedStyle(sd).columnGap) || 0;
-      if (s) fitWord(s, sd.clientWidth - (o ? o.offsetWidth + g : 0), 36);
+      var s = sd.querySelector('span:not(.c)'), g = parseFloat(getComputedStyle(sd).columnGap) || 0, u = 0;
+      [].forEach.call(sd.children, function (e) { if (e !== s && !e.hidden && e.offsetWidth) u += e.offsetWidth + g; });
+      if (!s) return;
+      s.style.width = '';
+      fitWord(s, sd.clientWidth - u, 46);
+      if (s.classList.contains('wrap')) {   // 2 строки: блок имени по самой длинной строке — логотип рядом с текстом, группа по центру
+        var r = document.createRange(), w = 0;
+        r.selectNodeContents(s);
+        [].forEach.call(r.getClientRects(), function (q) { w = Math.max(w, q.width); });
+        var k = s.offsetWidth ? s.getBoundingClientRect().width / s.offsetWidth : 1;   // масштаб сцены
+        if (w) s.style.width = Math.ceil(w / k) + 2 + 'px';
+      }
     });
   }
 
@@ -170,8 +181,8 @@
       $(p + 'c').style.background = color(t);
       var lg = goodLogo(t), im = $(p + 'l');
       if (lg) { if (im.getAttribute('src') !== lg.src) im.src = lg.src; } else im.removeAttribute('src');
-      im.hidden = !lg; $(p + 'c').hidden = !!lg;
-      im.onerror = function () { badLogo[im.getAttribute('src')] = 1; im.hidden = true; $(p + 'c').hidden = false; };
+      im.hidden = !lg;
+      im.onerror = function () { badLogo[im.getAttribute('src')] = 1; im.hidden = true; };
       $(p + 'p').style.setProperty('--tc', color(t));
       var s = String(score(t)), el = $(p + 's');
       if (el.textContent !== s) {
@@ -193,7 +204,7 @@
   // Логотип команды — только по id из манифеста; строку из документа в src не подставляем
   var isDemo = /[?&]demo=1(&|$)/.test(location.search);
   var fsLogo = new Map();   // id -> data URL из teams/{id} ('' = нет); заполняется после ответа
-  var fsWait = {};
+  var fsWait = {}, fsRes = {};
   function teamLogo(id) {
     if (!id) return null;
     var m = (LOGOS.teams || []).filter(function (x) { return x.id === id; })[0] || null;
@@ -201,7 +212,8 @@
     if (fsLogo.has(id)) return fsLogo.get(id) ? { id: id, src: fsLogo.get(id), name: (m && m.name) || '' } : m;
     if (!fsWait[id]) {
       fsWait[id] = 1;
-      var done = function (v) { fsLogo.set(id, v || ''); if (doc) { renderBug(); layout(); } };
+      fsWait[id] = new Promise(function (res) { fsRes[id] = res; });
+      var done = function (v) { fsLogo.set(id, v || ''); fsRes[id](); if (doc) { renderBug(); layout(); } };
       try {
         firebase.firestore().collection('teams').doc(id).get().then(function (x) {
           var t = x.exists && x.data(); done(t && typeof t.logo === 'string' && t.logo.indexOf('data:image/') === 0 ? t.logo : '');
@@ -212,6 +224,8 @@
   }
   var badLogo = {};   // src, которые не загрузились
   function goodLogo(t) { var lg = teamLogo(t.logo); return lg && !badLogo[lg.src] ? lg : null; }
+  // логотип в Title догрузился — ширина зоны имени изменилась, подогнать заново
+  titleEl.addEventListener('load', function (e) { if (e.target && e.target.className === 'lg') fitTitle(); }, true);
   // битый логотип в Title: убрать <img>, вернуть цветную метку
   titleEl.addEventListener('error', function (e) {
     var im = e.target; if (!im || im.className !== 'lg') return;
@@ -232,7 +246,7 @@
       el.style.fontSize = Math.floor(parseFloat(getComputedStyle(el).fontSize) * maxW / w) + 'px';
     if (min && parseFloat(getComputedStyle(el).fontSize) < min) {   // перенос не больше чем в 2 строки
       el.classList.add('wrap');
-      for (var f = min; f > 20; f -= 2) { el.style.fontSize = f + 'px'; if (el.scrollHeight <= f * 2.3) break; }
+      for (var f = min; f > 20; f -= 2) { el.style.fontSize = f + 'px'; if (el.scrollHeight <= f * 2.3 && el.scrollWidth <= maxW + 1) break; }
     }
   }
   // Текст заставки с подгонкой: названия — до 460 px (плашка растёт до предела колонки), города — до 600 px (с полями плашки)
@@ -388,6 +402,23 @@
     layout();
   }
 
+  // Первый показ: ждём ответ teams/{id} и загрузку <img> обеих команд (таймаут 8 с), чтобы ширина табло не прыгала
+  var gated = false;
+  function gateLogos() {
+    if (gated) return; gated = true;
+    var open = function () { if (!logosReady) { logosReady = true; layout(); } };
+    var ps = [doc.home, doc.away].map(function (t) {
+      var id = t && t.logo; if (!id) return null;
+      var m = teamLogo(id);
+      return Promise.resolve(fsWait[id]).then(function () {
+        var lg = teamLogo(id); if (!lg) return;
+        return new Promise(function (res) { var im = new Image(); im.onload = im.onerror = res; im.src = lg.src; });
+      });
+    });
+    setTimeout(open, 8000);
+    Promise.all(ps).then(open);
+  }
+
   function onSnap(snap) {
     if (!snap.exists) return hide('документ "' + game_id + '" не найден');
     var d = snap.data();
@@ -408,6 +439,7 @@
     doc = d;
     renderBug();
     layout();
+    gateLogos();
     goalCheck();
     tick();
   }
@@ -445,5 +477,5 @@
     console.log('overlay: демо-режим, Firestore не используется');
   }
 
-  if (/[?&]demo=1(&|$)/.test(location.search)) demo(); else subscribe();
+  if (/[?&]demo=1(&|$)/.test(location.search)) { logosReady = true; demo(); } else subscribe();
 })();
