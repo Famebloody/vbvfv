@@ -195,7 +195,7 @@ kbd { background: var(--card2); border: 1px solid var(--line); border-radius: 4p
 /* ===== Десктоп: вкладки сверху, «Матч» и «Удаления» в две колонки ===== */
 @media (min-width: 900px) {
   body { padding-bottom: 0; }
-  .top { padding: 8px 20px 11px; gap: 20px; }
+  .top { padding: 8px max(20px, calc((100% - 960px) / 2)) 11px; gap: 20px; }
   .tb-score { justify-content: flex-start; }
   .chip { font-size: 22px; } .tb-num { font-size: 34px; } .tb-time { font-size: 30px; } .tb-clock { min-width: 110px; }
   .play { width: 120px; height: 56px; font-size: 28px; }
