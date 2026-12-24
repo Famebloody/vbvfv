@@ -260,4 +260,15 @@ test('defaults', function () {
   assert.strictEqual(B.defaults().home.name, 'Хозяева');
 });
 
+test('isPast', function () {
+  var d = new Date(2026, 11, 24, 15, 0), j = new Date(2027, 0, 3);
+  assert.strictEqual(B.isPast('20 декабря, 14:00', d), true);
+  assert.strictEqual(B.isPast('24 декабря 13:00', d), false); // сегодня, хоть время и прошло
+  assert.strictEqual(B.isPast('25 декабря, 14:00', d), false);
+  assert.strictEqual(B.isPast('3 января, 14:00', d), false);  // через Новый год вперёд
+  assert.strictEqual(B.isPast('30 декабря, 14:00', j), true); // через Новый год назад
+  assert.strictEqual(B.isPast('', d), false);
+  assert.strictEqual(B.isPast('скоро', d), false);
+});
+
 console.log('\n' + n + ' тестов пройдено');

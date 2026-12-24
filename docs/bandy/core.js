@@ -200,6 +200,17 @@
     };
   }
 
+  // Дата матча «20 декабря, 14:00» раньше сегодняшней? Года в тексте нет — берём ближайший (±полгода).
+  // Не распозналась — false.
+  var MON = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+  function isPast(when, now) {
+    var m = /^\s*(\d{1,2})\s+([а-я]+)/i.exec(when || ''), i = m ? MON.indexOf(m[2].toLowerCase()) : -1;
+    if (i < 0) return false;
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var days = Math.round((new Date(now.getFullYear(), i, +m[1]) - today) / 864e5);
+    return days > 183 || (days < 0 && days >= -183);
+  }
+
   var BANDY = {
     PERIODS: PERIODS,
     periodLabel: periodLabel,
@@ -217,6 +228,7 @@
     goalReturnCandidate: goalReturnCandidate,
     soScore: soScore,
     soDots: soDots,
+    isPast: isPast,
     defaults: defaults
   };
 

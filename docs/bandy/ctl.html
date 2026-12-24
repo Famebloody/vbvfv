@@ -79,6 +79,13 @@
       <button data-tab="cfg">Настройки</button>
     </nav>
 
+    <!-- Старая ссылка: дата матча уже прошла -->
+    <div class="warn past" id="past" hidden>
+      <span id="past-t"></span>
+      <button class="btn" data-act="newmatch">Новый матч</button>
+      <button class="btn ghost" data-act="keep">Оставить</button>
+    </div>
+
     <main>
       <!-- ===== МАТЧ ===== -->
       <section class="tab" id="tab-match">

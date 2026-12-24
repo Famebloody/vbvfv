@@ -162,7 +162,7 @@
       t.dataset.init = '1';
       t.value = withSeason((h.tour && h.tour[0]) || 'Высшая лига');
       var n = new Date(); n.setSeconds(0, 0);
-      n = new Date(Math.ceil(n.getTime() / 1800000) * 1800000);
+      if (n.getMinutes()) n.setHours(n.getHours() + 1, 0); // вверх до целого часа
       var p = function (x) { return (x < 10 ? '0' : '') + x; };
       $('#ng-when').value = n.getFullYear() + '-' + p(n.getMonth() + 1) + '-' + p(n.getDate()) + 'T' + p(n.getHours()) + ':' + p(n.getMinutes());
     }
@@ -253,8 +253,19 @@
     return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.65 ? '#0e0e0e' : '#fff';
   }
 
+  // Полоска «Матч был …»: старая ссылка с прошедшей датой. Дату сами не меняем.
+  function pastKey() { return game_id + '|' + doc.cfg.when; }
+  function renderPast() {
+    var seen = null;
+    try { seen = localStorage.getItem('bandy_past'); } catch (e) { /* нет storage */ }
+    var on = !doc.clock.running && B.isPast(doc.cfg.when, new Date()) && seen !== pastKey();
+    $('#past').hidden = !on;
+    if (on) $('#past-t').textContent = 'Матч был ' + doc.cfg.when.split(',')[0];
+  }
+
   // ---------- Отрисовка по снапшоту ----------
   function render() {
+    renderPast();
     TEAMS.forEach(function (t) {
       var tm = doc[t];
       $$('[data-short="' + t + '"]').forEach(function (e) { e.textContent = tm.short || shortOf(tm.name); });
@@ -390,7 +401,8 @@
       upd({ 'clock.running': false, 'clock.base': Math.round(el), 'clock.at': null, 'clock.sync': TS() });
     } else {
       if (!P) return toast('В периоде «' + B.periodLabel(doc.period) + '» часы не идут');
-      upd({ 'clock.running': true, 'clock.at': TS(), 'clock.sync': TS() });
+      // added: true — чтобы забытая вкладка со старым пультом (до 21.12.2026) не остановила часы в конце тайма
+      upd({ 'clock.running': true, 'clock.added': true, 'clock.at': TS(), 'clock.sync': TS() });
     }
   }
 
@@ -398,10 +410,9 @@
   function setElapsed(el) {
     var c = doc.clock, P = B.periodMs(doc);
     if (!P) return toast('В этом периоде часы не идут');
-    el = Math.max(0, c.added || B.elapsed(c, now()) >= P ? el : Math.min(el, P));
+    el = Math.max(0, B.elapsed(c, now()) >= P ? el : Math.min(el, P));
     var d = { 'clock.base': Math.round(el), 'clock.sync': TS() };
     if (c.running) d['clock.at'] = TS();
-    if (c.added && el < P) d['clock.added'] = false; // откатились в основное время
     stopSent = false;
     upd(d);
   }
@@ -797,6 +808,7 @@
       case 'teams': return saveTeams();
       case 'reset': return twice(b, resetMatch);
       case 'newmatch': return twice(b, function () {
+        delete $('#ng-tour').dataset.init; // дата и турнир заново: вкладка могла быть открыта давно
         ngOpen = true; showNew(null, false);
         TEAMS.forEach(function (t) {
           var tm = doc[t], n = t === 'home' ? '#ng-home' : '#ng-away';
@@ -805,6 +817,9 @@
         });
       });
       case 'copy': return copyLink();
+      case 'keep':
+        try { localStorage.setItem('bandy_past', pastKey()); } catch (e) { /* нет storage */ }
+        $('#past').hidden = true; return;
     }
   });
   $('#tb-play').onclick = startPause;
