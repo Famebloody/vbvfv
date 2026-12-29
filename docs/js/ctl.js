@@ -13,7 +13,6 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var get = function (o, path) { return path.split('.').reduce(function (v, k) { return v == null ? v : v[k]; }, o); };
-  var shortOf = function (name) { return String(name || '').replace(/\s+/g, '').slice(0, 3).toUpperCase(); };
 
   // ---------- Тост и запись ----------
   var toastTimer;
@@ -248,7 +247,6 @@
     var over = V.isOver(doc), sw = document.body.classList.contains('sw');
     TEAMS.forEach(function (t) {
       var name = String(doc[t + '_team'] || DEF_NAME[t]), color = hex(doc[t + '_color']);
-      $$('[data-short="' + t + '"]').forEach(function (e) { e.textContent = shortOf(name); });
       $$('[data-name="' + t + '"]').forEach(function (e) { e.textContent = name; });
       $$('[data-score="' + t + '"]').forEach(function (e) { e.textContent = doc[t + '_score']; });
       $$('[data-won="' + t + '"]').forEach(function (e) { e.textContent = doc[t + '_fouls']; });
@@ -277,8 +275,9 @@
     var label = !!(doc.show & 4);
     $('#sw-bug').checked = doc.bug;
     $('#sw-splash').checked = doc.splash;
+    $('#sw-low').checked = doc.low;
     $('#sw-label').checked = label;
-    var air = doc.splash ? 'Заглушка' : doc.bug ? 'Табло' : 'Ничего';
+    var air = doc.splash ? 'Заглушка' : !doc.bug ? 'Ничего' : doc.low ? 'Нижняя панель' : 'Табло';
     $('#tb-air-t').textContent = air;
     $('#tb-air').classList.toggle('on', air !== 'Ничего');
 
@@ -340,7 +339,8 @@
   }
   function setBit(on) { return quick(function (d) { var s = V.norm(d).show; return { show: on ? s | 4 : s & ~4 }; }); }
   function setFlag(key, on) { var p = {}; p[key] = on; upd(p); }
-  [['#sw-bug', function (on) { setFlag('bug', on); }], ['#sw-splash', function (on) { setFlag('splash', on); }], ['#sw-label', setBit]].forEach(function (p) {
+  function setLow(on) { upd(on ? { low: true, bug: true } : { low: false }); } // включили — сразу в эфире
+  [['#sw-low', setLow], ['#sw-bug', function (on) { setFlag('bug', on); }], ['#sw-splash', function (on) { setFlag('splash', on); }], ['#sw-label', setBit]].forEach(function (p) {
     $(p[0]).addEventListener('change', function () {
       if (!doc) return;
       if (!online()) return render(); // вернуть переключатель
@@ -542,6 +542,7 @@
     }
     if (e.shiftKey) return;
     if (k === 'KeyB') return setFlag('bug', !doc.bug);
+    if (k === 'KeyN') return setLow(!doc.low);
     if (k === 'KeyZ') return setFlag('splash', !doc.splash);
     if (k === 'KeyT') return setBit(!(doc.show & 4));
   });

@@ -32,7 +32,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: transparent;
 .vfv { flex: none; width: 90px; height: 30px; background: linear-gradient(#f3e6cb,#d0b27c);
   -webkit-mask: url(../vfv.svg) center/contain no-repeat; mask: url(../vfv.svg) center/contain no-repeat; }
 .st[data-th=light] .vfv { background: url(../vfv.svg) center/contain no-repeat; -webkit-mask: none; mask: none; }
-.sv { flex: none; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 30%,#fff,#ffd23f 45%,#d99a00); box-shadow: 0 0 0 2px rgba(0,0,0,.35); }
+/* подача: мяч */
+.sv { flex: none; width: 26px; height: 26px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2 2 20 20' fill='none' stroke='%231b2a55' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9' fill='%23fff'/%3E%3Cpath d='M12 12a8 8 0 0 0 8 4M7.5 13.5a12 12 0 0 0 8.5 6.5M12 12a8 8 0 0 0-7.464 4.928M12.951 7.353a12 12 0 0 0-9.88 4.111M12 12a8 8 0 0 0-.536-8.928M15.549 15.147a12 12 0 0 0 1.38-10.611'/%3E%3C/svg%3E") center/contain no-repeat; }
 .sv.no { visibility: hidden; }
 .lg { flex: none; width: 50px; height: 50px; object-fit: contain; }
 .sets { display: flex; }
@@ -85,6 +86,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: transparent;
 .C .sc b { width: 120px; text-align: center; }
 .C .ck { width: 340px; margin: 0 auto; height: 44px; background: var(--k); color: var(--kt); display: flex; align-items: center; justify-content: center; font-size: 24px; border-radius: 0 0 var(--r) var(--r); }
 .C .lg { width: 74px; height: 74px; }
+.C .sv { width: 34px; height: 34px; }
 .C .hist { font-size: 22px; background: var(--p); padding: 9px 16px; width: max-content; margin: 4px auto 0; border-radius: var(--r); font-weight: 500; letter-spacing: 1px; }
 .C .lb { top: auto; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%); }
 

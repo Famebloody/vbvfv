@@ -34,7 +34,9 @@
     d.serve_first = side(d.serve_first);
     ['home_city', 'away_city', 'home_logo', 'away_logo'].forEach(function (k) { d[k] = str(d[k]); });
     var c = Object.assign({}, CFG, obj(d.cfg));
-    if (['A', 'B', 'C', 'D'].indexOf(c.layout) < 0) c.layout = CFG.layout;
+    // «Нижняя панель» — отдельный переключатель low; в первой версии это была раскладка C
+    d.low = typeof d.low === 'boolean' ? d.low : c.layout === 'C';
+    if (['A', 'B', 'D'].indexOf(c.layout) < 0) c.layout = CFG.layout;
     if (['vfv', 'arena', 'light'].indexOf(c.theme) < 0) c.theme = CFG.theme;
     c.best = Number(c.best) === 3 ? 3 : 5;
     ['tournament', 'stage', 'when', 'place', 'splash_text'].forEach(function (k) { c[k] = str(c[k]); });

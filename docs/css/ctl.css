@@ -1,6 +1,12 @@
 /* Пульт волейбола: добавки к ../bandy/ctl.css */
 .tabs { grid-template-columns: repeat(3, 1fr); }
 .tb-air #tb-air-t, .tb-air.on #tb-air-t { display: inline; }
+/* полные названия в шапке: до двух строк, дальше многоточие */
+.chip { flex: 0 1 auto; }
+.chip b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 13px; line-height: 1.15; }
+.chip .clr { flex: none; }
+body:not(.sw) .chip:first-child b, body.sw .chip:last-child b { text-align: right; }
+.tb-num { flex: none; }
 .tb-time i { font-style: normal; opacity: .45; margin: 0 3px; }
 
 .gn { display: grid; grid-template-columns: 1fr 48px 1fr; gap: 6px; align-items: center; margin-bottom: 4px; }
@@ -21,7 +27,6 @@
 #past-sets:empty { display: none; }
 
 .seg { margin-top: 6px; }
-.seg.wrap button { flex-basis: 40%; }
 .lsel .clr { margin: 0 12px; }
 
 /* ⇄ меняет стороны только на пульте */
@@ -30,7 +35,20 @@ body.sw .goals > *, body.sw .st3 > *, body.sw .gn > * { direction: ltr; }
 body.sw .tb-score, body.sw .tb-score .chip, body.sw .tb-num, body.sw .tb-time { flex-direction: row-reverse; }
 body.sw .tb-time { display: flex; }
 
+/* телефон: названия и счёт первой строкой, эфир и партии второй */
+@media (max-width: 899px) {
+  .top { flex-wrap: wrap; row-gap: 4px; justify-content: space-between; }
+  .tb-score { flex: 0 0 100%; display: grid; grid-template-columns: 1fr auto 1fr; }
+  .chip b { font-size: 16px; }
+  .chip:first-child { justify-content: flex-end; }
+  body.sw .tb-score { direction: rtl; }  /* сетке row-reverse не указ */
+  body.sw .tb-score > * { direction: ltr; }
+  .tb-air { max-width: none; }
+  .tb-clock { flex-direction: row; gap: 8px; min-width: 0; }
+  .tb-time { font-size: 18px; }
+}
 @media (min-width: 900px) {
+  .chip b { font-size: 20px; }
   .gscore { font-size: 110px; }
   .btn.goal { min-height: 110px; }
 }

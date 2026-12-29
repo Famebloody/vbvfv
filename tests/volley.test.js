@@ -45,6 +45,9 @@ test('norm: старый документ и мусор', function () {
   eq(d.home_score, 0); eq(d.away_score, 0); eq(d.home_fouls, 2); eq(d.current_period, 1); eq(d.serve, null);
   deep(d.sets, [{ h: 25, a: 20, f: null }]);
   eq(d.cfg.layout, 'A'); eq(d.cfg.theme, 'vfv'); eq(d.cfg.best, 5); eq(d.cfg.stage, '');
+  // «Нижняя панель»: прежняя раскладка C читается как low, выключение сильнее
+  eq(d.low, false); eq(V.norm({ cfg: { layout: 'C' } }).low, true); eq(V.norm({ cfg: { layout: 'C' } }).cfg.layout, 'A');
+  eq(V.norm({ low: false, cfg: { layout: 'C' } }).low, false);
   eq(V.norm({ show: true }).show, 1);
   eq(V.norm(undefined).home_score, 0);
   eq(V.norm({ sets: 'x', cfg: 'x' }).cfg.best, 5);

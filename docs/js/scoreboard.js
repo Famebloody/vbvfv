@@ -77,8 +77,9 @@
   // ---------- табло ----------
   var lbEl = el('div', 'lb');
 
+  function view() { return doc.low ? 'C' : doc.cfg.layout; }  // «Нижняя панель» поверх выбранной раскладки
   function drawTable() {
-    var d = doc, lay = d.cfg.layout, over = V.isOver(d), past = V.pastSets(d), bumps = [];
+    var d = doc, lay = view(), over = V.isOver(d), past = V.pastSets(d), bumps = [];
     var period = over ? 'Матч окончен' : (empty ? '–' : d.current_period) + ' партия';
 
     function num(tag, cls, key, v) {
@@ -170,7 +171,7 @@
       if (!splash) { splashOut = Date.now() + 900; setTimeout(render, 950); }  // табло — после ухода заглушки
     }
     var on = ready && !foreign && doc.bug && !splash && Date.now() >= splashOut;
-    var key = doc.cfg.layout + doc.cfg.theme;
+    var key = view() + doc.cfg.theme;
     if (foreign) sb.classList.remove('on');             // гаснет с прежним содержимым
     else if (swapping) { /* дорисуем после ухода */ }
     else if (cur && cur !== key && sb.classList.contains('on')) {
