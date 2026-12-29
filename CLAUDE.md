@@ -16,10 +16,10 @@ State lives entirely in a single Firestore document per game: collection `volley
 - `js/common.js` — конфиг Firebase, `game_id`, `scoreboard_query`; грузится раньше скрипта страницы.
 - Документ без поля `sport` (документ с чужим `sport` табло не показывает). Прежние поля: `show`, `home_team/away_team`, `home_color/away_color`, `home_score/away_score`, `home_fouls/away_fouls` (= **выигранные партии**), `current_period` 1–5, `custom_label`. Новые, все необязательные: `bug`, `splash`, `low` («Нижняя панель», раскладка C; переключатель на «Матче»), `cfg {layout: A|B|D, theme: vfv|arena|light, best: 5|3, tournament, stage, when, place, splash_text}`, `sets [{h, a, f}]`, `serve`, `serve_prev`, `serve_first`, `home_logo/away_logo`, `home_city/away_city`. Старые документы читать через `VOLLEY.norm`.
 - В `show` используется только бит 4 (надпись). Табло прячет `bug: false`, а не бит 1: в старых матчах `show: 0`, а табло видно.
-- Сцена 1920×1080 не масштабируется под окно, иначе в старых источниках OBS табло сдвинется.
+- Сцена 1920×1080 вписывается в окно (`fitStage`), как в хоккее и футзале; источник в OBS 1920×1080.
 - Запись: `quick()` — очки (`+1` через `increment`), подача, партии вручную, надпись сразу через `update()`; `tx()` — завершение, возврат, сброс транзакцией, которая ждёт отправленные очки (`sent`). Транзакция на боевой базе идёт около секунды, поэтому очки через неё не вести.
-- Справочник: `teams_volleyball` (`teams.html?sport=volleyball`). Фон заглушки — `futsal/bg-pitch.webp`, пол нарисован SVG в `scoreboard.html`.
-- Демо без Firestore: `scoreboard.html?demo=1` + `layout, theme, hn, an, label=1, splash=1, p=pre|play|brk|end, text, logo=1, bg=1`.
+- Справочник: `teams_volleyball` (`teams.html?sport=volleyball`). Фоны заглушки по темам — `docs/bg-{vfv,arena,light}.webp`, цвета плашек — переменные `.S[data-th]` в `css/scoreboard.css`.
+- Демо без Firestore: `scoreboard.html?demo=1` + `layout, theme, hn, an, label=1, splash=1, p=pre|play|brk|end, text, logo=1|home|off, bg=1`. Нет логотипа — щит с буквами (`#shield`), `cfg.logos: false` — заглушка без эмблем (`.S.nol`).
 
 ## Firebase
 
@@ -65,4 +65,5 @@ Separate engine; the volleyball pages and `docs/js/*` are not touched by it. Ful
 - Общий справочник: `teams.html?sport=<key>`, коллекция Firestore = `SPORTS[key].teams` (у bandy — `teams`).
 - Форма «Новый матч» в пульте: турнир (обязателен), стадия (чипсы), дата/время (datetime-local → cfg.when «дд месяца, ЧЧ:ММ»), место; автозаполнение из localStorage (последние значения, datalist), сезон дописывается автоматически (июль — граница).
 - Напоминание: точка на «Подготовка» и метки у Заставка/Перерыв/Итог при пустом турнире.
+- `cfg.logos: false` (переключатель «Логотипы» в карточке «На экране» всех трёх пультов) прячет логотипы команд на табло, в Title и на заглушке; поля нет — показываем. Проверка — в `goodLogo()` каждого оверлея. Логотипы партнёров в хоккее не затрагивает.
 - Админы — отдельный список UID в `firestore.rules` на каждую коллекцию справочника.

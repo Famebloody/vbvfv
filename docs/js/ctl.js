@@ -276,6 +276,7 @@
     $('#sw-bug').checked = doc.bug;
     $('#sw-splash').checked = doc.splash;
     $('#sw-low').checked = doc.low;
+    $('#sw-logos').checked = doc.cfg.logos;
     $('#sw-label').checked = label;
     var air = doc.splash ? 'Заглушка' : !doc.bug ? 'Ничего' : doc.low ? 'Нижняя панель' : 'Табло';
     $('#tb-air-t').textContent = air;
@@ -340,7 +341,7 @@
   function setBit(on) { return quick(function (d) { var s = V.norm(d).show; return { show: on ? s | 4 : s & ~4 }; }); }
   function setFlag(key, on) { var p = {}; p[key] = on; upd(p); }
   function setLow(on) { upd(on ? { low: true, bug: true } : { low: false }); } // включили — сразу в эфире
-  [['#sw-low', setLow], ['#sw-bug', function (on) { setFlag('bug', on); }], ['#sw-splash', function (on) { setFlag('splash', on); }], ['#sw-label', setBit]].forEach(function (p) {
+  [['#sw-logos', function (on) { upd({ 'cfg.logos': on }); }], ['#sw-low', setLow], ['#sw-bug', function (on) { setFlag('bug', on); }], ['#sw-splash', function (on) { setFlag('splash', on); }], ['#sw-label', setBit]].forEach(function (p) {
     $(p[0]).addEventListener('change', function () {
       if (!doc) return;
       if (!online()) return render(); // вернуть переключатель

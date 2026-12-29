@@ -309,6 +309,7 @@
     // плашки
     $('#sw-bug').checked = !!doc.show.bug;
     $('#sw-splash').checked = !!doc.show.splash;
+    $('#sw-logos').checked = doc.cfg.logos !== false;
     $('#sw-partners').checked = doc.show.partners !== false;
     $('#splash-note').classList.toggle('hot', !!doc.show.splash);
     $$('[data-act="title"]').forEach(function (b) { b.classList.toggle('on', doc.show.title === b.dataset.v);
@@ -590,6 +591,7 @@
   // переключатели «Табло» / «Заглушка»
   $('#sw-bug').addEventListener('change', function () { if (doc) upd({ 'show.bug': this.checked }); });
   $('#sw-splash').addEventListener('change', function () { if (doc) upd({ 'show.splash': this.checked }); });
+  $('#sw-logos').addEventListener('change', function () { if (doc) upd({ 'cfg.logos': this.checked }); });
 
   $('#sw-partners').addEventListener('change', function () { if (doc) upd({ 'show.partners': this.checked }); });
 

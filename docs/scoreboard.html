@@ -10,7 +10,7 @@
 <script src="js/volley.js"></script>
 </head>
 <body>
-<!-- Сцена 1920×1080 без масштабирования. OBS: Browser Source. -->
+<!-- Сцена 1920×1080 вписывается в окно (fitStage). OBS: Browser Source 1920×1080. -->
 <div class="st" id="stage" data-th="vfv">
 
   <!-- Табло: раскладку A–D строит scoreboard.js -->
@@ -18,16 +18,18 @@
 
   <!-- Заглушка на весь экран -->
   <div class="S" id="splash" data-th="vfv">
-    <div class="bg">
-      <svg width="1920" height="300" viewBox="0 0 1920 300"><defs><linearGradient id="fl" x2="0" y2="1"><stop stop-color="#04102e"/><stop offset="1" stop-color="#0b2a6b"/></linearGradient><linearGradient id="ct" x2="0" y2="1"><stop stop-color="#5c2a12"/><stop offset="1" stop-color="#b85a22"/></linearGradient><filter id="bl"><feGaussianBlur stdDeviation="16 6"/></filter></defs><path fill="url(#fl)" d="M0 10H1920V300H0z"/><path fill="url(#ct)" d="M560 22H1360L1750 300H170z"/><g fill="none" stroke="#e9eefc" stroke-opacity=".8"><path stroke-width="3" d="M560 22H1360L1750 300M560 22L170 300"/><path stroke-width="4" d="M481 78H1439"/><path stroke-width="5" d="M433 112H1487"/><path stroke-width="6" d="M367 160H1553"/></g><g filter="url(#bl)"><path fill="#6fa6ff" opacity=".55" d="M30 20h46v280H30zM380 20h40v280h-40zM1360 20h34v280h-34z"/><path fill="#ff3a3a" opacity=".5" d="M1690 20h36v280h-36zM1800 20h40v280h-40z"/></g></svg>
-    </div>
+    <div class="bg"></div>
+    <!-- щит для команды без логотипа: --c цвет команды, currentColor текст -->
+    <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="shg" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-opacity=".32"/></linearGradient></defs>
+      <symbol id="shield" viewBox="0 0 240 240"><path d="M120 14C150 30 184 36 212 36V122C212 176 168 208 120 228C72 208 28 176 28 122V36C56 36 90 30 120 14Z" fill="#fff"/><g transform="translate(9.6 9.7) scale(.92)"><path d="M120 14C150 30 184 36 212 36V122C212 176 168 208 120 228C72 208 28 176 28 122V36C56 36 90 30 120 14Z" fill="var(--c)"/><path d="M120 14C150 30 184 36 212 36V122C212 176 168 208 120 228C72 208 28 176 28 122V36C56 36 90 30 120 14Z" fill="url(#shg)"/></g>
+        <g transform="translate(90 42) scale(2.5)" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 12a8 8 0 0 0 8 4M7.5 13.5a12 12 0 0 0 8.5 6.5M12 12a8 8 0 0 0-7.464 4.928M12.951 7.353a12 12 0 0 0-9.88 4.111M12 12a8 8 0 0 0-.536-8.928M15.549 15.147a12 12 0 0 0 1.38-10.611"/></g><path d="M70 176H170" stroke="currentColor" stroke-width="5" stroke-opacity=".8"/></symbol></svg>
     <div class="p l hd mv" id="spL"><b class="fit" id="spWhen"></b><small class="fit" id="spPlace"></small></div>
     <div class="p r hd mv" id="spR"><b class="fit" id="spTour"></b><small class="fit" id="spStage"></small></div>
     <div class="p g word mv l"><span class="big fit" id="spWord" data-min=".25"></span></div>
     <div class="p g scb pop" id="spScb"><span class="big" id="spSc"></span></div>
     <div class="p sps pop" id="spSets"><small id="spSt"></small></div>
-    <div class="dkw h pop"><div class="dk" id="spHd"></div><img class="lg" id="spHl" alt="" hidden></div>
-    <div class="dkw a pop"><div class="dk" id="spAd"></div><img class="lg" id="spAl" alt="" hidden></div>
+    <div class="dkw h pop"><svg class="dk" id="spHd" viewBox="0 0 240 240"><use href="#shield"/><text id="spHt" x="120" y="160"></text></svg><img class="lg" id="spHl" alt="" hidden></div>
+    <div class="dkw a pop"><svg class="dk" id="spAd" viewBox="0 0 240 240"><use href="#shield"/><text id="spAt" x="120" y="160"></text></svg><img class="lg" id="spAl" alt="" hidden></div>
     <div class="p l tx mv"><b class="fit" id="spHn"></b><small class="fit" id="spHc"></small></div>
     <div class="p r tx mv"><b class="fit" id="spAn"></b><small class="fit" id="spAc"></small></div>
   </div>

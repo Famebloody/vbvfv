@@ -223,7 +223,10 @@
     return m;
   }
   var badLogo = {};   // src, которые не загрузились
-  function goodLogo(t) { var lg = teamLogo(t.logo); return lg && !badLogo[lg.src] ? lg : null; }
+  function goodLogo(t) {
+    if ((doc.cfg || {}).logos === false) return null;  // «Логотипы» выключены на пульте
+    var lg = teamLogo(t.logo); return lg && !badLogo[lg.src] ? lg : null;
+  }
   // логотип в Title догрузился — ширина зоны имени изменилась, подогнать заново
   titleEl.addEventListener('load', function (e) { if (e.target && e.target.className === 'lg') fitTitle(); }, true);
   // битый логотип в Title: убрать <img>, вернуть цветную метку
@@ -269,7 +272,7 @@
     splashEl.style.setProperty('--hc', color(h));
     splashEl.style.setProperty('--ac', color(a));
     [['H', h], ['A', a]].forEach(function (x) {
-      var d = $('sp' + x[0] + 'd'), img = $('sp' + x[0] + 'l'), lg = teamLogo(x[1].logo), nm = String(x[1].name || shortName(x[1]));
+      var d = $('sp' + x[0] + 'd'), img = $('sp' + x[0] + 'l'), lg = goodLogo(x[1]), nm = String(x[1].name || shortName(x[1]));
       d.style.setProperty('--dc', color(x[1]));
       d.style.setProperty('--dink', ink(color(x[1])));
       d.classList.toggle('dk', ink(color(x[1])) !== '#fff');

@@ -12,7 +12,7 @@
 html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
 [hidden] { display: none !important; }
 
-.st { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden;
+.st { position: absolute; left: 0; top: 0; transform-origin: 0 0; width: 1920px; height: 1080px; overflow: hidden;
   font-family: 'Oswald', 'Arial Narrow', sans-serif; font-weight: 700; text-transform: uppercase; }
 /* ?bg=1 — имитация зала для отладки */
 .st.bgd { background: linear-gradient(90deg,transparent 0 954px,#fff 954px 966px,transparent 966px) 0 430px/100% 650px no-repeat,linear-gradient(transparent 424px,#fff 424px 434px,transparent 434px),linear-gradient(#26415f,#3d6186 430px,#d98a4a 430px,#c8763a); }
@@ -104,14 +104,20 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: transparent;
 .D .lg { width: 42px; height: 42px; }
 .D .nm { flex: none; max-width: 300px; }
 
-/* ===== ЗАГЛУШКА ===== тёмная во всех темах; --b/--rd — цвета команд */
+/* ===== ЗАГЛУШКА ===== в стиле темы табло; --b/--rd — цвета команд.
+   pl/pb плашка и край, tx/sub текст, gl акцент, big заливка слова, sp/sd плашка и цифры счёта */
 .S { position: absolute; inset: 0; z-index: 10; overflow: hidden; visibility: hidden; transition: visibility 0s .9s;
-  color: #fff; --b: #1d6fd8; --rd: #d8241a; --sub: #93bdf5; --gl: #2f7dff; font-family: 'Fira XC', 'Arial Narrow', sans-serif; font-style: italic; }
-.S[data-th=vfv] { --sub: #e6cf9f; --gl: #d0b27c; }
+  color: var(--tx); --b: #1d6fd8; --rd: #d8241a;
+  --bg: #02061c url(../bg-vfv.webp); --pl: linear-gradient(rgba(25,25,102,.95),rgba(8,8,48,.97)); --pb: rgba(208,178,124,.6); --tx: #fff; --sub: #e6cf9f; --gl: #d0b27c;
+  --big: linear-gradient(#fff 45%,#f0dcb4); --sp: var(--pl); --sd: var(--big); --sh: rgba(0,0,0,.55);
+  font-family: 'Fira XC', 'Arial Narrow', sans-serif; font-style: italic; }
+.S[data-th=arena] { --bg: #030c26 url(../bg-arena.webp); --pl: linear-gradient(rgba(22,53,124,.95),rgba(10,26,66,.97)); --pb: rgba(150,185,240,.6); --sub: #b9caf0; --gl: #ffb21a;
+  --big: linear-gradient(#fff 45%,#cfdcf7); --sp: linear-gradient(#fff,#dfe7f6); --sd: linear-gradient(#16357c,#0c1f4d); }
+.S[data-th=light] { --bg: #e4e8ec url(../bg-light.webp); --pl: linear-gradient(#fff,#e9edf1); --pb: #b4c0cc; --tx: #15181c; --sub: #4c5661; --gl: #0a4fc4;
+  --big: linear-gradient(#0d3f9e,#0a2350); --sp: linear-gradient(#2a3038,#15181c); --sd: linear-gradient(#fff,#fff); --sh: rgba(40,60,90,.3); }
 .S.on { visibility: visible; transition: visibility 0s; }
-.S .bg { position: absolute; inset: 0; background: #030816 url(../futsal/bg-pitch.webp) center/cover no-repeat; opacity: 0; transition: opacity .4s .45s; }
+.S .bg { position: absolute; inset: 0; background: var(--bg) center/cover no-repeat; opacity: 0; transition: opacity .4s .45s; }
 .S.on .bg { opacity: 1; transition: opacity .4s; }
-.S svg { position: absolute; left: 0; top: 780px; }
 /* выезд с боков и увеличение */
 .mv { transform: translateX(calc(var(--cx, 0px) + var(--out))); transition: transform .45s ease-in; }
 .mv.l { --out: -1900px; }
@@ -121,8 +127,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: transparent;
 .S.on .pop { opacity: 1; transform: translateX(var(--cx, 0px)); transition: transform .6s cubic-bezier(.2,.8,.2,1) .7s, opacity .4s .7s; }
 
 .S .p { position: absolute; display: flex; flex-direction: column; justify-content: center; align-items: center; isolation: isolate; white-space: nowrap; text-align: center; }
-.S .p::before { content: ""; position: absolute; inset: 0; z-index: -1; transform: skewX(-30deg); background: linear-gradient(rgba(16,28,60,.94),rgba(3,7,20,.95));
-  border: 2px solid rgba(150,185,240,.55); box-shadow: 0 10px 26px rgba(0,0,0,.55); transition: border-color .4s; }
+.S .p::before { content: ""; position: absolute; inset: 0; z-index: -1; transform: skewX(-30deg); background: var(--pl);
+  border: 2px solid var(--pb); box-shadow: 0 10px 26px var(--sh); transition: border-color .4s; }
 .S .l::before { border-left: 24px solid var(--b); }
 .S .r::before { border-right: 24px solid var(--rd); }
 .S .g::before { border: 2px solid var(--gl); }
@@ -135,18 +141,29 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: transparent;
 .S .hd small { font-size: 31px; max-width: 690px; }
 .S .hd.l { left: 115px; min-width: 480px; padding: 0 70px 0 58px; }
 .S .hd.r { right: 125px; min-width: 480px; padding: 0 58px 0 70px; }
-.S .big { font: 400 150px/1 'Russo One', 'Oswald', sans-serif; transform: skewX(-11deg); background: linear-gradient(#fff 45%,#c3cad6); -webkit-background-clip: text; background-clip: text; color: transparent; padding: .05em .06em; }
+.S .big { font: 400 150px/1 'Russo One', 'Oswald', sans-serif; transform: skewX(-11deg); background: var(--big); -webkit-background-clip: text; background-clip: text; color: transparent; padding: .05em .06em; }
 .S .word { left: 50%; --cx: -50%; top: 190px; height: 154px; width: max-content; min-width: 1240px; padding: 0 120px; }
 .S .word .big { max-width: 1500px; }
 .S .scb { left: 725px; width: 470px; top: 463px; height: 200px; }
-.S .scb .big { font-size: 180px; }
+.S .scb::before { background: var(--sp); }
+.S .scb .big { font-size: 180px; background-image: var(--sd); }
 .S .sps { left: 50%; --cx: -50%; top: 684px; height: 50px; width: max-content; min-width: 430px; padding: 0 46px; }
 .S .sps small { font-size: 32px; }
 .S .dkw { position: absolute; top: 412px; width: 290px; height: 290px; }
 .S .dkw.h { left: 280px; }
 .S .dkw.a { right: 280px; }
-.S .dk { width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; font: 400 84px/1 'Russo One', 'Oswald', sans-serif; border: 8px solid #fff; box-shadow: 0 12px 26px rgba(0,0,0,.6); }
-.S .dkw .lg { width: 100%; height: 100%; filter: drop-shadow(0 12px 22px rgba(0,0,0,.6)); }
+.S .dk { position: absolute; left: -20px; top: -20px; width: 330px; height: 330px; filter: drop-shadow(0 12px 20px var(--sh)); }
+.S .dk text { font: 400 60px 'Russo One', 'Oswald', sans-serif; text-anchor: middle; text-transform: uppercase; fill: currentColor; }
+/* «Логотипы» выключены на пульте: эмблем нет, названия крупно на их месте */
+.S.nol .dkw { display: none; }
+.S.nol .tx { top: 430px; height: 236px; width: 640px; padding: 0 74px; }
+.S.nol .tx b { font-size: 92px; line-height: 1; white-space: normal; text-wrap: balance; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.S.nol .tx small { font-size: 44px; margin-top: 6px; }
+.S.nol .tx.l { left: 90px; }
+.S.nol .tx.r { right: 90px; }
+.S.nol.go .tx { width: 590px; padding: 0 66px; }
+.S.nol.go .tx b { font-size: 80px; }
+.S .dkw .lg { width: 100%; height: 100%; filter: drop-shadow(0 12px 22px var(--sh)); }
 .S .tx { top: 762px; height: 124px; width: 680px; padding: 0 60px; }
 .S .tx.l { left: 100px; }
 .S .tx.r { right: 100px; }

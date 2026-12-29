@@ -221,6 +221,7 @@
   var badLogo = {};         // src, которые не загрузились
   // src логотипа команды или ''; строку из документа игры в src не подставляем
   function goodLogo(t) {
+    if ((doc.cfg || {}).logos === false) return '';  // «Логотипы» выключены на пульте
     var id = t.logo;
     if (!id || typeof id !== 'string') return '';
     if (fsLogo.has(id)) { var s = fsLogo.get(id); return badLogo[s] ? '' : s; }

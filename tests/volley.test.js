@@ -27,7 +27,8 @@ test('defaults', function () {
   eq(d.home_color, '#1d6fd8'); eq(d.away_color, '#d8241a');
   eq(d.serve, null); eq(d.serve_first, null); eq(d.serve_prev, null);
   deep(d.sets, []);
-  deep(d.cfg, { layout: 'A', theme: 'vfv', best: 5, tournament: '', stage: '', when: '', place: '', splash_text: '' });
+  deep(d.cfg, { layout: 'A', theme: 'vfv', best: 5, tournament: '', stage: '', when: '', place: '', splash_text: '', logos: true });
+  eq(V.norm({ cfg: { logos: false } }).cfg.logos, false);
   d = V.defaults({ serve: 'away', cfg: { best: 3, theme: 'light' }, homeName: 'Барс', homeCity: 'Уфа', awayLogo: 'x1' });
   eq(d.serve, 'away'); eq(d.serve_first, 'away'); eq(d.cfg.best, 3); eq(d.cfg.theme, 'light'); eq(d.cfg.layout, 'A');
   eq(d.home_team, 'Барс'); eq(d.home_city, 'Уфа'); eq(d.away_logo, 'x1');

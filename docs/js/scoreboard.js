@@ -18,6 +18,11 @@
 
   if (/[?&]bg=1(&|$)/.test(location.search)) stage.classList.add('bgd');
 
+  // сцена 1920×1080 вписывается в окно, как в хоккее и футзале
+  function fitStage() { stage.style.transform = 'scale(' + Math.min(innerWidth / 1920, innerHeight / 1080) + ')'; }
+  addEventListener('resize', fitStage);
+  fitStage();
+
   // ---------- утилиты ----------
   function str(v) { return String(v == null ? '' : v).trim(); }
   function color(c) { return /^#[0-9a-f]{6}$/i.test(c) ? c : '#888888'; }
@@ -39,7 +44,8 @@
     e.style.fontSize = '';
     if (!e.clientWidth) return;
     var size = parseFloat(getComputedStyle(e).fontSize), min = size * (+e.dataset.min || .55);
-    while (e.scrollWidth > e.clientWidth && size > min) e.style.fontSize = (size = Math.max(min, size - 1)) + 'px';
+    // высота: название в две строки (заглушка без эмблем) не должно уйти в третью
+    while ((e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight * 1.3) && size > min) e.style.fontSize = (size = Math.max(min, size - 1)) + 'px';
   }
   function refit() { stage.querySelectorAll('.nm, .lb, .fit').forEach(fit); }
   if (document.fonts) { document.fonts.ready.then(refit); document.fonts.addEventListener('loadingdone', refit); }
@@ -49,7 +55,7 @@
   var fsWait = {};         // id -> Promise ответа
   var badLogo = {};        // src, которые не загрузились
   function goodLogo(id) {
-    if (!id) return '';
+    if (!id || !doc.cfg.logos) return '';  // нет логотипа или «Логотипы» выключены на пульте
     if (fsLogo.has(id)) { var s = fsLogo.get(id); return badLogo[s] ? '' : s; }
     if (!fsWait[id]) {
       fsWait[id] = new Promise(function (res) {
@@ -140,6 +146,8 @@
     splashEl.style.setProperty('--rd', color(d.away_color));
     setText('spWhen', cfg.when); setText('spPlace', cfg.place);
     setText('spTour', cfg.tournament); setText('spStage', cfg.stage);
+    splashEl.classList.toggle('nol', !cfg.logos);
+    splashEl.classList.toggle('go', started);
     $('spL').hidden = !cfg.when && !cfg.place;
     $('spR').hidden = !cfg.tournament && !cfg.stage;
     setText('spWord', V.splashWord(d));
@@ -153,9 +161,12 @@
       setText(p + 'c', d[k + '_city']);
       setLogo($(p + 'l'), src);
       var disc = $(p + 'd');
-      disc.hidden = !!src;
-      disc.textContent = name.slice(0, 3);
-      disc.style.background = c;
+      disc.style.display = src ? 'none' : '';
+      // короткое первое слово целиком (СШОР, ЦСКА), иначе три буквы
+      var w = name.split(/\s/)[0], t = w.length <= 4 ? w : w.slice(0, 3);
+      setText(p + 't', t);
+      $(p + 't').style.fontSize = t.length > 3 ? '46px' : '';
+      disc.style.setProperty('--c', c);
       disc.style.color = ink(c);
     });
   }
@@ -188,14 +199,14 @@
   }
 
   // ---------- первый показ: ждём логотипы и фон заглушки, не дольше 8 с ----------
-  var bg = new Promise(function (res) { var im = new Image(); im.onload = im.onerror = res; im.src = 'futsal/bg-pitch.webp'; });
+  function bg(th) { return new Promise(function (res) { var im = new Image(); im.onload = im.onerror = res; im.src = 'bg-' + th + '.webp'; }); }
   var gated = false;
   function gate() {
     if (gated) return; gated = true;
     var open = function () { if (!ready) { ready = true; render(); } };
     var ps = [doc.home_logo, doc.away_logo].map(function (id) { goodLogo(id); return fsWait[id]; });
     setTimeout(open, 8000);
-    Promise.all(ps.concat(bg)).then(open);
+    Promise.all(ps.concat(bg(doc.cfg.theme))).then(open).then(function () { ['vfv', 'arena', 'light'].forEach(bg); }); // остальные темы — про запас
   }
 
   // raw = null — документа нет
@@ -217,7 +228,7 @@
 
   // ---------- демо без Firestore ----------
   // ?demo=1 &layout=A–D &theme=vfv|arena|light &hn= &an= &label=1 &splash=1 &p=pre|play|brk|end &bg=1
-  // &text=<свой текст заглушки> &logo=1
+  // &text=<свой текст заглушки> &logo=1|home|off (обе, одна, выключены)
   function demo() {
     var q = function (k) { return getParameterByName(k) || ''; };
     var p = q('p') || 'play';
@@ -232,8 +243,9 @@
       if (p === 'play') { d.home_score = 18; d.away_score = 16; }
     }
     if (q('label') === '1') d.show = 4;
+    if (q('logo') === 'off') d.cfg.logos = false;
     d.splash = q('splash') === '1';
-    if (q('logo') === '1') ['home', 'away'].forEach(function (k) {
+    if (/^(1|home)$/.test(q('logo'))) (q('logo') === '1' ? ['home', 'away'] : ['home']).forEach(function (k) {
       d[k + '_logo'] = 'demo-' + k;
       fsLogo.set('demo-' + k, 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><path d="M50 4L90 18V52C90 76 70 90 50 97C30 90 10 76 10 52V18Z" fill="' + d[k + '_color'] + '" stroke="#fff" stroke-width="5"/></svg>'));
     });

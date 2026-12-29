@@ -38,6 +38,7 @@
     d.low = typeof d.low === 'boolean' ? d.low : c.layout === 'C';
     if (['A', 'B', 'D'].indexOf(c.layout) < 0) c.layout = CFG.layout;
     if (['vfv', 'arena', 'light'].indexOf(c.theme) < 0) c.theme = CFG.theme;
+    c.logos = c.logos !== false;
     c.best = Number(c.best) === 3 ? 3 : 5;
     ['tournament', 'stage', 'when', 'place', 'splash_text'].forEach(function (k) { c[k] = str(c[k]); });
     d.cfg = c;
