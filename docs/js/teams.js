@@ -10,6 +10,8 @@
   $('sport').textContent = cfg.name; document.title = 'Справочник команд — ' + cfg.name;
   var teams = db.collection(cfg.teams), user = null, editId = null, logo = '', existing = {};
   var MAXB = 300 * 1024;
+  // Без стадиона: прячем поле и подсказку под ним
+  if (cfg.noArena) $('f-arena').hidden = $('f-arena').nextElementSibling.hidden = true;
 
   function msg(t) { $('msg').textContent = t || ''; $('msg').hidden = !t; }
   function fail(e) {
@@ -175,6 +177,7 @@
     ev.preventDefault();
     var name = $('f-name').value.trim(); if (!name) return;
     var data = { name: name, city: $('f-city').value.trim(), arena: $('f-arena').value.trim(), short: ($('f-short').value.trim() || shortOf(name)).toUpperCase(), color: $('f-color').value, logo: logo };
+    if (cfg.noArena) delete data.arena;
     var p = editId ? teams.doc(editId).set(data) : teams.add(data);
     p.then(closeForm).catch(fail);
   };

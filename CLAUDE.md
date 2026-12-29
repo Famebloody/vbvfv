@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A static web scoreboard (volleyball; bandy / хоккей с мячом under `docs/bandy/`), served from `docs/` (GitHub Pages layout). No build, no bundler, no package.json — edit files and open them in a browser. jQuery + Firebase loaded via local vendored scripts in `docs/js/`.
+A static web scoreboard (volleyball; bandy / хоккей с мячом under `docs/bandy/`; футзал under `docs/futsal/`), served from `docs/` (GitHub Pages layout). No build, no bundler, no package.json — edit files and open them in a browser. jQuery + Firebase loaded via local vendored scripts in `docs/js/`.
 
 State lives entirely in a single Firestore document per game: collection `volleyball`, doc id = the `?game=<id>` query param (default `test1`). There is no server code; both the control panel and the display subscribe to the same doc and sync in realtime.
 
@@ -56,6 +56,16 @@ Separate engine; the volleyball pages and `docs/js/*` are not touched by it. Ful
 - Local testing: the Firestore emulator does not work on the dev machine (port 8080 is in a Windows reserved range; loopback HTTP/2 breaks the network filter). Open pages via `http://vbvfv.localhost:5500` (`common.js` enables the emulator only for `localhost`/`127.0.0.1`), i.e. against the live project, with test ids `zz-claude-test-*` that are deleted afterwards. Local server: `node .claude/serve.js` (outside the repo, in the parent folder).
 - Fonts: `docs/fonts/oswald-500.woff2`, `docs/fonts/oswald-700.woff2` (Oswald, Latin + Cyrillic); заставка bandy — `russo-one-{cyr,lat}.woff2` (Russo One) и `fira-xc-{700i,800i}-{cyr,lat}.woff2` (Fira Sans Extra Condensed italic, семейство `'Fira XC'`; вместо Barlow Condensed — у того на Google Fonts нет кириллицы), @font-face с unicode-range в `bandy/overlay.css`. All from Google Fonts; licenses (OFL) `docs/fonts/OFL.txt`.
 - `bandy/overlay.html?demo=1` — проверка вида без Firestore: пример из `BANDY.defaults()` (Восток — Кузбасс-2, заставка включена); `&p=brk` (любой id периода) — после старта, счёт 2:1; `&theme=light|dark|ice`; `&splash=0` (без заставки), `&t=intro|break|final` (Title), `&pos=bc`; `&hn=`/`&an=` — свои названия (проверка длинных).
+
+## Футзал — `docs/futsal/`
+
+- Файлы: `ctl.html/.css/.js` (пульт), `overlay.html/.css/.js` (оверлей 1920×1080), `core.js` (`window.FUTSAL` / Node; правила и время — сюда). Использует `bandy/core.js` и `js/common.js`.
+- Документ: та же коллекция `volleyball`, `sport: 'futsal'`. `home`/`away` `{name, short, city, color, logo, score, fouls, tos, pens: [{id, no, start}], so}`, `period` (`h1`→`brk`→`h2`→`so`→`end`), `clock {running, base, at, carry, sync, undo}`, `timeout {team, at}`, `goal {team, n, at, ts, ret}`, `show {bug, title, splash}`, `title_custom`, `cfg` (полный список — `FUTSAL.defaults()`).
+- Отличия от bandy: в конце тайма часы встают на длине тайма без записи в базу, `live` = false; добавленного времени нет.
+- Гол в большинстве сам снимает удаление и запоминает его в `goal.ret`; «−1» возвращает его. После двух ошибочных голов подряд «−1» вернёт только последнее снятое удаление.
+- Оформление: `cfg.theme` arena|light|winter, `cfg.layout` A–D, заставки `cfg.splash_bg` pitch|wood|winter (`bg-*.webp`); выбор темы winter ставит заставку winter, остальных — pitch.
+- Демо без Firestore: `overlay.html?demo=1` + `layout, theme, names, p, t, splash, bg, fouls=2,6, pen=ha, to=h, tm, hn, an, logo=0, goal=h` (`bg=1` — паркет под табло).
+- Справочник: коллекция `teams_futsal` (`teams.html?sport=futsal`). Тест: `node tests/futsal.test.js`.
 
 ## Общее: виды спорта и справочник
 - `docs/js/sports.js` — реестр видов спорта `window.SPORTS` (name, icon, overlay, ctl, teams).

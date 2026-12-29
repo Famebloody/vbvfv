@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Футзал — оверлей</title>
+<link rel="stylesheet" href="overlay.css">
+<script src="../js/firebase-app.js"></script>
+<script src="../js/firebase-firestore.js"></script>
+<script src="../js/common.js"></script>
+<script src="../bandy/core.js"></script>
+<script src="core.js"></script>
+</head>
+<body>
+<!-- Сцена 1920×1080, масштабируется под окно (overlay.js). OBS: Browser Source 1920×1080. -->
+<div class="stage" id="stage" data-theme="arena">
+
+  <!-- Табло: сюда overlay.js вставляет один из шаблонов tA–tD (id внутри у всех одинаковые) -->
+  <div class="sb" id="sb"></div>
+
+  <!-- Title: нижняя треть, по центру (intro / break / final / custom) -->
+  <div class="title" id="title"><div class="top" id="tt"></div><br><div class="bot" id="tb"></div></div>
+
+  <!-- Заставка: S (pitch, wood) или Z (winter), разметка общая -->
+  <div class="splash S" id="splash" data-b="pitch">
+    <div class="sp-bg"></div>
+    <div class="hd mv l" id="spL">
+      <div class="bx when" id="spWhen"><b class="fit"></b><small class="fit"></small></div>
+      <div class="bx place" id="spPlace"><b class="fit"></b><small class="fit"></small></div>
+    </div>
+    <div class="hd mv r" id="spR">
+      <div class="bx tour" id="spTour"><b class="fit"></b></div>
+      <div class="bx stg" id="spStage"><small class="fit"></small></div>
+    </div>
+    <div class="word mv l"><u></u><span class="fit" id="spWord"></span></div>
+    <div class="scb pop" id="spScb"><u></u><span class="fit" id="spSc"></span></div>
+    <div class="vs pop">–</div>
+    <div class="sps pop" id="spSo"></div>
+    <div class="tb h mv l" id="spHt"><div class="lgw pop"><img class="lg" id="spHl" alt="" hidden><div class="disc" id="spHd"></div></div>
+      <div class="tx mv l"><b class="fit" id="spHn"></b><small class="fit" id="spHc"></small></div></div>
+    <div class="tb a mv r" id="spAt"><div class="lgw pop"><img class="lg" id="spAl" alt="" hidden><div class="disc" id="spAd"></div></div>
+      <div class="tx mv r"><b class="fit" id="spAn"></b><small class="fit" id="spAc"></small></div></div>
+  </div>
+</div>
+
+<!-- A «Линия» -->
+<template id="tA"><div class="w A" id="w">
+  <div class="row">
+    <div class="bd"><img class="bdg" src="badge.png" alt=""></div>
+    <div class="tm h" id="ht"><i class="fill"></i><div class="n"><i class="c" id="hc"></i><img class="lg" id="hl" alt="" hidden><span class="nm fit" id="hn"></span></div><div class="ln" id="hf"></div><span class="g1">Гол!</span><div class="pen" id="hp" hidden></div></div>
+    <div class="sc"><b id="hs">0</b><i>:</i><b id="as">0</b></div>
+    <div class="tm a" id="at"><i class="fill"></i><div class="n"><i class="c" id="ac"></i><img class="lg" id="al" alt="" hidden><span class="nm fit" id="an"></span></div><div class="ln" id="af"></div><span class="g1">Гол!</span><div class="pen" id="ap" hidden></div></div>
+    <div class="ck" id="ck"><div><span id="tm"></span><small><i class="pure" id="pure" hidden></i><span id="per"></span></small></div></div>
+  </div>
+  <div class="to" id="to" hidden><span id="ton"></span><b id="tot"></b></div>
+</div></template>
+
+<!-- B «Столбик» -->
+<template id="tB"><div class="w B" id="w">
+  <div class="ck" id="ck"><img class="bdg" src="badge.png" alt=""><span id="tm"></span><small><i class="pure" id="pure" hidden></i><span id="per"></span></small></div>
+  <div class="r"><div class="tm h" id="ht"><i class="fill"></i><i class="c" id="hc"></i><img class="lg" id="hl" alt="" hidden><div class="x"><span class="nm fit" id="hn"></span><div class="ln" id="hf"></div></div><span class="g1">Гол!</span></div><div class="s"><b id="hs">0</b></div></div>
+  <div class="pen" id="hp" hidden></div>
+  <div class="r a"><div class="tm a" id="at"><i class="fill"></i><i class="c" id="ac"></i><img class="lg" id="al" alt="" hidden><div class="x"><span class="nm fit" id="an"></span><div class="ln" id="af"></div></div><span class="g1">Гол!</span></div><div class="s"><b id="as">0</b></div></div>
+  <div class="pen" id="ap" hidden></div>
+  <div class="to" id="to" hidden><span id="ton"></span><b id="tot"></b></div>
+</div></template>
+
+<!-- C «Нижняя панель» -->
+<template id="tC"><div class="w C" id="w">
+  <div class="row">
+    <div class="sd"><div class="bd"><img class="bdg" src="badge.png" alt=""></div><div class="tm h" id="ht"><i class="fill"></i><i class="c" id="hc"></i><img class="lg" id="hl" alt="" hidden><div class="x"><span class="nm fit" id="hn"></span><div class="ln" id="hf"></div></div><span class="g1">Гол!</span><div class="pen" id="hp" hidden></div></div></div>
+    <div class="sc"><b id="hs">0</b><i>:</i><b id="as">0</b></div>
+    <div class="sd"><div class="tm a" id="at"><i class="fill"></i><i class="c" id="ac"></i><img class="lg" id="al" alt="" hidden><div class="x"><span class="nm fit" id="an"></span><div class="ln" id="af"></div></div><span class="g1">Гол!</span><div class="pen" id="ap" hidden></div></div></div>
+  </div>
+  <div class="ck" id="ck"><span id="tm"></span><small class="toc" id="to" hidden><span id="ton"></span> <b id="tot"></b></small><small><i class="pure" id="pure" hidden></i><span id="per"></span></small></div>
+</div></template>
+
+<!-- D «Мини» -->
+<template id="tD"><div class="w D" id="w">
+  <div class="row">
+    <div class="bd"><img class="bdg" src="badge.png" alt=""></div>
+    <div class="tm h" id="ht"><i class="fill"></i><i class="c" id="hc"></i><img class="lg" id="hl" alt="" hidden><span class="nm fit" id="hn"></span><div class="ln" id="hf"></div><span class="g1">Гол!</span><div class="pen" id="hp" hidden></div></div>
+    <div class="sc"><b id="hs">0</b><i>:</i><b id="as">0</b></div>
+    <div class="tm a" id="at"><i class="fill"></i><i class="c" id="ac"></i><img class="lg" id="al" alt="" hidden><span class="nm fit" id="an"></span><div class="ln" id="af"></div><span class="g1">Гол!</span><div class="pen" id="ap" hidden></div></div>
+    <div class="ck" id="ck"><i class="pure" id="pure" hidden></i><span id="tm"></span><small><span id="per"></span></small></div>
+  </div>
+  <div class="to" id="to" hidden><span id="ton"></span><b id="tot"></b></div>
+</div></template>
+
+<script src="overlay.js"></script>
+</body>
+</html>

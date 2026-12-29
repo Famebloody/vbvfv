@@ -1,0 +1,29 @@
+/* Пульт футзала: добавки к ../bandy/ctl.css */
+
+/* фолы и тайм-ауты */
+.c-ft { order: 1; }
+.fnum { font: 700 24px/1.3 var(--num); text-align: center; border-radius: 8px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fnum.hot { color: #ff8a80; }
+.fnum.kick { background: var(--red); color: #fff; }
+.frow { display: grid; grid-template-columns: 48px 1fr; gap: 6px; }
+.frow .btn { padding: 8px 2px; }
+.to-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; font-variant-numeric: tabular-nums; }
+
+/* чистое время */
+.tb-clock.clean, .tb-clock.clean .tb-period, .c-time.clean .clock-big { color: #f1c40f; }
+.c-time.clean { border-color: #f1c40f; }
+
+.pen-add { grid-template-columns: 64px 1fr; }
+.pen-list li b { min-width: 72px; }
+
+/* настройки и новый матч */
+.seg + .small, form + .mixed { margin-top: 12px; }
+.seg { margin-top: 6px; }
+.seg.wrap button { flex-basis: 40%; }
+.seg.fmt { flex-direction: column; }
+.seg.fmt button { flex: none; }
+.field select { margin-top: 4px; font-size: 16px; }
+.row2 .field { display: flex; flex-direction: column; justify-content: space-between; }
+
+/* команда без логотипа — метка цвета на месте картинки */
+.lsel .clr { margin: 0 12px; }
