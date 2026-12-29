@@ -18,7 +18,7 @@
 
   if (/[?&]bg=1(&|$)/.test(location.search)) stage.classList.add('bgd');
 
-  // сцена 1920×1080 вписывается в окно, как в хоккее и футзале
+  // сцена 1920×1080 вписывается в окно, как в хоккее
   function fitStage() { stage.style.transform = 'scale(' + Math.min(innerWidth / 1920, innerHeight / 1080) + ')'; }
   addEventListener('resize', fitStage);
   fitStage();

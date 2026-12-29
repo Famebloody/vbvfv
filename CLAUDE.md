@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A static web scoreboard (volleyball; bandy / хоккей с мячом under `docs/bandy/`; футзал under `docs/futsal/`), served from `docs/` (GitHub Pages layout). No build, no bundler, no package.json — edit files and open them in a browser. No jQuery; Firebase is loaded via local vendored scripts in `docs/js/`.
+A static web scoreboard (volleyball; bandy / хоккей с мячом under `docs/bandy/`), served from `docs/` (GitHub Pages layout). No build, no bundler, no package.json — edit files and open them in a browser. No jQuery; Firebase is loaded via local vendored scripts in `docs/js/`.
 
 State lives entirely in a single Firestore document per game: collection `volleyball`, doc id = the `?game=<id>` query param (default `test1`). There is no server code; both the control panel and the display subscribe to the same doc and sync in realtime.
 
@@ -16,7 +16,7 @@ State lives entirely in a single Firestore document per game: collection `volley
 - `js/common.js` — конфиг Firebase, `game_id`, `scoreboard_query`; грузится раньше скрипта страницы.
 - Документ без поля `sport` (документ с чужим `sport` табло не показывает). Прежние поля: `show`, `home_team/away_team`, `home_color/away_color`, `home_score/away_score`, `home_fouls/away_fouls` (= **выигранные партии**), `current_period` 1–5, `custom_label`. Новые, все необязательные: `bug`, `splash`, `low` («Нижняя панель», раскладка C; переключатель на «Матче»), `cfg {layout: A|B|D, theme: vfv|arena|light, best: 5|3, tournament, stage, when, place, splash_text}`, `sets [{h, a, f}]`, `serve`, `serve_prev`, `serve_first`, `home_logo/away_logo`, `home_city/away_city`. Старые документы читать через `VOLLEY.norm`.
 - В `show` используется только бит 4 (надпись). Табло прячет `bug: false`, а не бит 1: в старых матчах `show: 0`, а табло видно.
-- Сцена 1920×1080 вписывается в окно (`fitStage`), как в хоккее и футзале; источник в OBS 1920×1080.
+- Сцена 1920×1080 вписывается в окно (`fitStage`), как в хоккее; источник в OBS 1920×1080.
 - Запись: `quick()` — очки (`+1` через `increment`), подача, партии вручную, надпись сразу через `update()`; `tx()` — завершение, возврат, сброс транзакцией, которая ждёт отправленные очки (`sent`). Транзакция на боевой базе идёт около секунды, поэтому очки через неё не вести.
 - Справочник: `teams_volleyball` (`teams.html?sport=volleyball`). Фоны заглушки по темам — `docs/bg-{vfv,arena,light}.webp`, цвета плашек — переменные `.S[data-th]` в `css/scoreboard.css`.
 - Демо без Firestore: `scoreboard.html?demo=1` + `layout, theme, hn, an, label=1, splash=1, p=pre|play|brk|end, text, logo=1|home|off, bg=1`. Нет логотипа — щит с буквами (`#shield`), `cfg.logos: false` — заглушка без эмблем (`.S.nol`).
@@ -50,20 +50,11 @@ Separate engine; the volleyball pages and `docs/js/*` are not touched by it. Ful
 - Fonts: `docs/fonts/oswald-500.woff2`, `docs/fonts/oswald-700.woff2` (Oswald, Latin + Cyrillic); заставка bandy — `russo-one-{cyr,lat}.woff2` (Russo One) и `fira-xc-{700i,800i}-{cyr,lat}.woff2` (Fira Sans Extra Condensed italic, семейство `'Fira XC'`; вместо Barlow Condensed — у того на Google Fonts нет кириллицы), @font-face с unicode-range в `bandy/overlay.css`. All from Google Fonts; licenses (OFL) `docs/fonts/OFL.txt`.
 - `bandy/overlay.html?demo=1` — проверка вида без Firestore: пример из `BANDY.defaults()` (Восток — Кузбасс-2, заставка включена); `&p=brk` (любой id периода) — после старта, счёт 2:1; `&theme=light|dark|ice`; `&splash=0` (без заставки), `&t=intro|break|final` (Title), `&pos=bc`; `&hn=`/`&an=` — свои названия (проверка длинных).
 
-## Футзал — `docs/futsal/`
-
-- Файлы: `ctl.html/.css/.js` (пульт), `overlay.html/.css/.js` (оверлей 1920×1080), `core.js` (`window.FUTSAL` / Node; правила и время — сюда). Использует `bandy/core.js` и `js/common.js`.
-- Документ: та же коллекция `volleyball`, `sport: 'futsal'`. `home`/`away` `{name, short, city, color, logo, score, fouls, tos, pens: [{id, no, start}], so}`, `period` (`h1`→`brk`→`h2`→`so`→`end`), `clock {running, base, at, carry, sync, undo}`, `timeout {team, at}`, `goal {team, n, at, ts, ret}`, `show {bug, title, splash}`, `title_custom`, `cfg` (полный список — `FUTSAL.defaults()`).
-- Отличия от bandy: в конце тайма часы встают на длине тайма без записи в базу, `live` = false; добавленного времени нет.
-- Гол в большинстве сам снимает удаление и запоминает его в `goal.ret`; «−1» возвращает его. После двух ошибочных голов подряд «−1» вернёт только последнее снятое удаление.
-- Оформление: `cfg.theme` arena|light|winter, `cfg.layout` A–D, заставки `cfg.splash_bg` pitch|wood|winter (`bg-*.webp`); выбор темы winter ставит заставку winter, остальных — pitch.
-- Демо без Firestore: `overlay.html?demo=1` + `layout, theme, names, p, t, splash, bg, fouls=2,6, pen=ha, to=h, tm, hn, an, logo=0, goal=h` (`bg=1` — паркет под табло).
-- Справочник: коллекция `teams_futsal` (`teams.html?sport=futsal`). Тест: `node tests/futsal.test.js`.
-
 ## Общее: виды спорта и справочник
 - `docs/js/sports.js` — реестр видов спорта `window.SPORTS` (name, icon, overlay, ctl, teams).
 - Общий справочник: `teams.html?sport=<key>`, коллекция Firestore = `SPORTS[key].teams` (у bandy — `teams`).
 - Форма «Новый матч» в пульте: турнир (обязателен), стадия (чипсы), дата/время (datetime-local → cfg.when «дд месяца, ЧЧ:ММ»), место; автозаполнение из localStorage (последние значения, datalist), сезон дописывается автоматически (июль — граница).
 - Напоминание: точка на «Подготовка» и метки у Заставка/Перерыв/Итог при пустом турнире.
-- `cfg.logos: false` (переключатель «Логотипы» в карточке «На экране» всех трёх пультов) прячет логотипы команд на табло, в Title и на заглушке; поля нет — показываем. Проверка — в `goodLogo()` каждого оверлея. Логотипы партнёров в хоккее не затрагивает.
+- `cfg.logos: false` (переключатель «Логотипы» в карточке «На экране» обоих пультов) прячет логотипы команд на табло, в Title и на заглушке; поля нет — показываем. Проверка — в `goodLogo()` каждого оверлея. Логотипы партнёров в хоккее не затрагивает.
 - Админы — отдельный список UID в `firestore.rules` на каждую коллекцию справочника.
+- Футзал выделен 2026-12-30 в репозиторий `Famebloody/futsal`. Общий с ним только проект Firebase: коллекция `volleyball` и правила, блок `teams_futsal` в `firestore.rules` не удалять.
