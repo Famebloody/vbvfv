@@ -1,0 +1,36 @@
+/* Пульт волейбола: добавки к ../bandy/ctl.css */
+.tabs { grid-template-columns: repeat(3, 1fr); }
+.tb-air #tb-air-t, .tb-air.on #tb-air-t { display: inline; }
+.tb-time i { font-style: normal; opacity: .45; margin: 0 3px; }
+
+.gn { display: grid; grid-template-columns: 1fr 48px 1fr; gap: 6px; align-items: center; margin-bottom: 4px; }
+.gn .gname:last-child { justify-content: flex-end; }
+.gn > .btn { padding: 0; font-size: 20px; }
+.ball { flex: none; width: 40px; height: 44px; padding: 0; font-size: 22px; background: none; border: 2px solid transparent; border-radius: 10px; cursor: pointer; filter: grayscale(1); opacity: .35; }
+.ball.on { filter: none; opacity: 1; border-color: #fff; }
+.hint { margin: 0 0 8px; text-align: center; font-weight: 700; color: #f1c40f; }
+.gscore { font-size: 76px; }
+.btn.goal { min-height: 84px; font-size: 26px; }
+
+.st3 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
+.stp { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.stp b { font: 700 34px/1 var(--num); min-width: 24px; text-align: center; }
+.stp .btn { width: 48px; padding: 6px 0; }
+.sw2 { gap: 0 12px; }
+#label-form .btn { flex: none; }
+#past-sets:empty { display: none; }
+
+.seg { margin-top: 6px; }
+.seg.wrap button { flex-basis: 40%; }
+.lsel .clr { margin: 0 12px; }
+
+/* ⇄ меняет стороны только на пульте */
+body.sw .goals, body.sw .st3, body.sw .gn { direction: rtl; }
+body.sw .goals > *, body.sw .st3 > *, body.sw .gn > * { direction: ltr; }
+body.sw .tb-score, body.sw .tb-score .chip, body.sw .tb-num, body.sw .tb-time { flex-direction: row-reverse; }
+body.sw .tb-time { display: flex; }
+
+@media (min-width: 900px) {
+  .gscore { font-size: 110px; }
+  .btn.goal { min-height: 110px; }
+}

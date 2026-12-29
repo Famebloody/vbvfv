@@ -22,5 +22,12 @@ service cloud.firestore {
         && (request.method == 'delete'
             || request.resource.data.keys().hasOnly(['name','city','short','color','logo']));
     }
+    match /teams_volleyball/{id} {
+      allow read: if true;
+      allow write: if request.auth != null
+        && request.auth.uid in ['Y0qCMf9EBJMuYsAkONZvYxw8dzI2']
+        && (request.method == 'delete'
+            || request.resource.data.keys().hasOnly(['name','city','short','color','logo']));
+    }
   }
 }

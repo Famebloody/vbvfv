@@ -4,32 +4,25 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A static web scoreboard (volleyball; bandy / хоккей с мячом under `docs/bandy/`; футзал under `docs/futsal/`), served from `docs/` (GitHub Pages layout). No build, no bundler, no package.json — edit files and open them in a browser. jQuery + Firebase loaded via local vendored scripts in `docs/js/`.
+A static web scoreboard (volleyball; bandy / хоккей с мячом under `docs/bandy/`; футзал under `docs/futsal/`), served from `docs/` (GitHub Pages layout). No build, no bundler, no package.json — edit files and open them in a browser. No jQuery; Firebase is loaded via local vendored scripts in `docs/js/`.
 
 State lives entirely in a single Firestore document per game: collection `volleyball`, doc id = the `?game=<id>` query param (default `test1`). There is no server code; both the control panel and the display subscribe to the same doc and sync in realtime.
 
-## Three pages
+## Волейбол — `docs/ctl.html`, `docs/scoreboard.html`
 
-- `index.html` — generates a random game id (uuid) and builds shareable links to the other two pages. A sport selector (remembered in `localStorage` key `vbvfv_sport`) switches the links between volleyball (`scoreboard.html` / `ctl.html`) and bandy (`bandy/overlay.html` / `bandy/ctl.html`).
-- `ctl.html` + `js/ctl.js` — the operator's control panel. Writes to Firestore via `update_db()` / `scoreboard_query.update()`. Reset (`.reset-btn`) does a full `.set()` and is what creates the doc.
-- `scoreboard.html` + `js/scoreboard.js` — the display/overlay (for OBS etc.). Read-only `onSnapshot` listener that animates the DOM.
+- `index.html` — главная: карточки видов спорта из `js/sports.js`, случайный id матча, ссылки на пульт и табло.
+- `ctl.html` (+ `js/ctl.js`, `css/ctl.css` поверх `bandy/ctl.css`) — пульт. `scoreboard.html` (+ `js/scoreboard.js`, `css/scoreboard.css`) — табло для OBS, только чтение. Адреса не менять: они уже стоят в OBS.
+- `js/volley.js` — правила без DOM и Firebase (`window.VOLLEY` / Node): очки, подача, конец и возврат партии, слово заглушки, `norm(doc)`, `defaults()`. Правила добавлять сюда. Тест: `node tests/volley.test.js`. План и решения: `PLAN-volleyball.md`.
+- `js/common.js` — конфиг Firebase, `game_id`, `scoreboard_query`; грузится раньше скрипта страницы.
+- Документ без поля `sport` (документ с чужим `sport` табло не показывает). Прежние поля: `show`, `home_team/away_team`, `home_color/away_color`, `home_score/away_score`, `home_fouls/away_fouls` (= **выигранные партии**), `current_period` 1–5, `custom_label`. Новые, все необязательные: `bug`, `splash`, `cfg {layout: A–D, theme: vfv|arena|light, best: 5|3, tournament, stage, when, place, splash_text}`, `sets [{h, a, f}]`, `serve`, `serve_prev`, `serve_first`, `home_logo/away_logo`, `home_city/away_city`. Старые документы читать через `VOLLEY.norm`.
+- В `show` используется только бит 4 (надпись). Табло прячет `bug: false`, а не бит 1: в старых матчах `show: 0`, а табло видно.
+- Сцена 1920×1080 не масштабируется под окно, иначе в старых источниках OBS табло сдвинется.
+- Запись: `quick()` — очки (`+1` через `increment`), подача, партии вручную, надпись сразу через `update()`; `tx()` — завершение, возврат, сброс транзакцией, которая ждёт отправленные очки (`sent`). Транзакция на боевой базе идёт около секунды, поэтому очки через неё не вести.
+- Справочник: `teams_volleyball` (`teams.html?sport=volleyball`). Фон заглушки — `futsal/bg-pitch.webp`, пол нарисован SVG в `scoreboard.html`.
+- Демо без Firestore: `scoreboard.html?demo=1` + `layout, theme, hn, an, label=1, splash=1, p=pre|play|brk|end, text, logo=1, bg=1`.
 
-`js/common.js` is shared by ctl and scoreboard: Firebase config, `getParameterByName`, and the `scoreboard_query` doc reference. It must load before the page-specific script.
+## Firebase
 
-## The `show` field is a bitmask
-
-`scoreboard.js` reads `show` bit by bit; `ctl.js` writes specific combined values via `.show-select[data-val]` buttons. Bits:
-
-- `1` — top score table visible
-- `2` — big lower-third table slides in
-- `4` — custom label visible
-- `8` — (with bit 2) hide the time/bottom rows
-
-So `6` = big table + label, `14` = big table + label + hidden time. Changing display logic means keeping these two files in agreement.
-
-## Conventions that matter
-
-- Scores/fouls are stored as numbers; `ctl.js` guards against going below 0. Periods are clamped 1–5 in `.period-btn`, which also auto-increments the set-winner's foul count (used here as a set/games-won counter) and zeroes scores.
 - Local Firestore emulator: `common.js` auto-points at `localhost:8080` (no SSL) when on localhost/127.0.0.1.
 - Own Firebase project `vbvfv-score`; config (incl. apiKey) is committed in `common.js` — normal for client-side Firebase; access is controlled by Firestore security rules in `firestore.rules`, published manually in the Firebase console (not by hiding the key).
 
